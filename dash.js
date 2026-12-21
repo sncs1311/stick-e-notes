@@ -60,3 +60,8 @@ const ex=[
  `<div class="board"><svg viewBox="0 0 100 62" preserveAspectRatio="none"><path stroke-dasharray="2 2" d="M18 18Q45 0 72 22T40 50"/></svg>${[[6,20,0],[13,30,0],[62,28,1],[72,40,1],[28,66,2],[40,72,2]].map(([x,y,c])=>`<i class="t" style="left:${x}%;top:${y}%;background:${col[c]}"></i>`).join('')}${pin(8,8,'1 Exam prep')}${pin(64,16,'2 Trip plan')}${pin(36,54,'3 App ideas')}</div>`];
 document.querySelectorAll('.feature .board').forEach((b,i)=>b.outerHTML=ex[i]);
 })();
+;(()=>{
+document.head.insertAdjacentHTML('beforeend','<style>#nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:#111;color:#fff}#nav span{display:flex;align-items:center;gap:10px;font-weight:800}#nav img{width:30px;height:30px}#nav #top{position:static;display:inline-block!important;background:#fff;color:#111}#landing{padding-top:64px}</style>');
+const nav=document.createElement('nav');nav.id='nav';nav.innerHTML='<span><img src="/icon.svg" alt="">Stick-e-notes</span>';
+nav.append(document.querySelector('#top'));document.querySelector('#landing').prepend(nav);
+})();
