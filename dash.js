@@ -2,14 +2,6 @@
 const el=(h,p)=>{p.insertAdjacentHTML('beforeend',h);return p.lastElementChild};
 const sec=el('<section style="padding-top:0"></section>',document.querySelector('#landing #more'));
 sec.innerHTML='<h2>Everything inside</h2><div class="grid">'+[['Canvas','Endless pan, 10% to 400% zoom, minimap, back to centre.'],['Notes','Seven colors, seven fonts, sizes, highlight, lists, alignment.'],['Shapes','Over 20 shapes, plus straight, curved and elbow arrows.'],['Travel points','Name a spot and glide back to it.'],['View and edit modes','Explore on touchscreens without moving anything.'],['Safety net','Undo, redo and automatic saving.'],['Accounts','Email, Google or GitHub sign-in.'],['Specs','Runs in the browser. Plain HTML and JavaScript, Supabase storage, hosted on Vercel.']].map(([a,b])=>`<div class="card"><b>${a}</b><p>${b}</p></div>`).join('')+'</div>';
-const home=document.querySelector('#home section'),list=document.querySelector('#list');
-const note=(x,color,html)=>({id:crypto.randomUUID().slice(0,8),type:'note',x,y:-100,w:220,h:200,color,size:20,html});
-const T={'To-do board':['To do','Doing','Done'],'Brainstorm':['Big idea','What if…','Next step'],'Study planner':['Topics','This week','Revise']};
-const box=document.createElement('div');box.innerHTML='<h2>Start from a template</h2><div class="grid"></div><h2 style="margin-top:40px">Your canvases</h2><input id="find" placeholder="Search canvases" style="width:100%;margin-top:10px">';list.before(box);
-for(const[name,heads]of Object.entries(T)){const b=el(`<button class="alt card"><b>${name}</b><small>${heads.join(' · ')}</small></button>`,box.querySelector('.grid'));
- b.onclick=async()=>{b.disabled=true;try{const id=await store.create(name);await store.put(id,{S:{items:heads.map((h,i)=>note(i*260-370,['#ffe66d','#9ee6ff','#b8f28a'][i],`<b>${h}</b>`)),spots:[]},cam:{x:0,y:0,z:1}});location.href='canvas.html?id='+id}catch(e){alert(e.message);b.disabled=false}}}
-box.querySelector('#find').oninput=e=>list.querySelectorAll('.card').forEach(c=>c.hidden=!c.firstChild.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
-el('<p style="margin-top:40px"><b>Tips:</b> click a note to open it. Pinch or Ctrl+scroll to zoom. Press ? on a canvas to replay the tutorial.</p>',home);
 })();
 ;(()=>{
 const css=document.createElement('style');css.textContent=`
@@ -33,23 +25,7 @@ new MutationObserver(thumbs).observe(list,{childList:true});thumbs();
 ;(()=>{
 document.head.insertAdjacentHTML('beforeend',`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&family=Lora&family=Roboto+Mono&family=Kalam&display=swap"><style>
 header,footer{text-align:left}header p{margin-left:0;margin-right:0}
-.board i.t{width:7%;min-height:9%;padding:0}.board b.pin{position:absolute;background:#111;color:#fff;border-radius:20px;padding:2px 10px;font-size:12px}.board .bar2{position:absolute;left:4%;bottom:5%;background:#fff;border:1px solid #ccc;border-radius:8px;padding:4px 10px;font-size:12px}
-#home{display:grid;grid-template-columns:220px 1fr;min-height:100vh;background:#f7f7f7}#home[hidden]{display:none}
-#home aside{background:#fff;border-right:1px solid #ddd;padding:24px 18px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}#home aside a{text-decoration:none}#home aside #out{margin-top:auto}
-#home section{max-width:none;width:100%;margin:0;padding:32px;align-content:start}#hi{padding:0;border:0;font-size:34px}
-.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
-.stats div,#home .card{background:#fff;border:1px solid #ddd;border-radius:12px}.stats div{padding:18px}.stats b{display:block;font-size:28px}
-@media(max-width:700px){#home{grid-template-columns:1fr}#home aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}#home section{padding:20px}}</style>`);
-const home=document.querySelector('#home'),sec=home.querySelector('section'),hi=document.querySelector('#hi'),nw=document.querySelector('#new'),out=document.querySelector('#out'),list=document.querySelector('#list');
-home.insertAdjacentHTML('afterbegin','<aside><b>Stick-e-notes</b><a href="#hi">Dashboard</a><a href="#tpl">Templates</a><a href="#list">My canvases</a></aside>');
-home.querySelector('aside').append(out);
-const old=nw.parentElement,head=document.createElement('div');head.className='head';head.append(hi,nw);sec.prepend(head);old.remove();
-head.insertAdjacentHTML('afterend','<div class="stats"><div>Canvases<b id="s1">–</b></div><div>Notes<b id="s2">–</b></div><div>Last edited<b id="s3">–</b></div><div>Continue<b><a id="s4" href="#list">–</a></b></div></div>');
-[...sec.querySelectorAll('h2')][0].id='tpl';
-let run=0;const stats=async()=>{const id=++run;try{const l=await store.list();let n=0;for(const b of l)n+=((await store.get(b.id)).S?.items||[]).filter(o=>o.type=='note').length;if(id!=run)return;
- const $=s=>document.querySelector(s);$('#s1').textContent=l.length;$('#s2').textContent=n;$('#s3').textContent=l[0]?new Date(l[0].updated_at).toLocaleDateString():'Never';if(l[0]){$('#s4').textContent=l[0].name;$('#s4').href='canvas.html?id='+l[0].id}}catch(e){}};
-store.user().then(u=>{if(u){stats();new MutationObserver(stats).observe(list,{childList:true})}});
-
+.board i.t{width:7%;min-height:9%;padding:0}.board b.pin{position:absolute;background:#111;color:#fff;border-radius:20px;padding:2px 10px;font-size:12px}.board .bar2{position:absolute;left:4%;bottom:5%;background:#fff;border:1px solid #ccc;border-radius:8px;padding:4px 10px;font-size:12px}</style>`);
 const col=['#ffe66d','#9ee6ff','#ff9fb2','#b8f28a'];
 const many=Array.from({length:42},(_,i)=>{const g=i%3;return `<i class="t" style="left:${6+g*32+(i*13%23)}%;top:${8+(i*29%70)}%;background:${col[(g+(i%7==0))%4]};rotate:${i*17%13-6}deg"></i>`}).join('');
 const n=(x,y,c,style,t)=>`<i style="left:${x}%;top:${y}%;background:${col[c]};${style}">${t}</i>`;
@@ -66,20 +42,27 @@ const nav=document.createElement('nav');nav.id='nav';nav.innerHTML='<span><img s
 nav.append(document.querySelector('#top'));document.querySelector('#landing').prepend(nav);
 })();
 ;(()=>{
-const sec=document.querySelector('#home section'),tpl=document.querySelector('#tpl');if(!tpl)return;
-const grid=tpl.nextElementSibling,title=grid.nextElementSibling,find=document.querySelector('#find'),list=document.querySelector('#list'),head=sec.querySelector('.head'),stats=sec.querySelector('.stats'),tips=sec.lastElementChild;
-document.head.insertAdjacentHTML('beforeend','<style>#home aside a{padding:8px 10px;border-radius:8px;cursor:pointer}#home aside a.on{background:#111;color:#fff}#list.recent .card:nth-child(n+4){display:none}</style>');
-const links=[...document.querySelectorAll('#home aside a')];
-const show=v=>{links.forEach((a,i)=>a.classList.toggle('on',i==v));head.hidden=stats.hidden=tips.hidden=v!=0;tpl.hidden=grid.hidden=v!=1;title.hidden=v==1;find.hidden=v!=2;title.textContent=v==0?'Recent canvases':'My canvases';list.hidden=v==1;list.classList.toggle('recent',v==0);find.value='';list.querySelectorAll('.card').forEach(c=>c.hidden=false);scrollTo(0,0)};
-links.forEach((a,i)=>a.onclick=e=>{e.preventDefault();show(i)});show(0);
+const home=document.querySelector('#home'),sec=home.querySelector('section'),hi=document.querySelector('#hi'),nw=document.querySelector('#new'),out=document.querySelector('#out'),list=document.querySelector('#list');
+document.head.insertAdjacentHTML('beforeend',`<style>#home{background:#f7f7f7;min-height:100vh}#bar{display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff;padding:12px 24px}#bar span{display:flex;align-items:center;gap:10px;font-weight:800}#bar #out{background:#fff;color:#111}#home section{max-width:1100px}#hi{font-size:36px;border:0;padding:0}#home .card{background:#fff}#pick{width:min(760px,94vw)}#pick .grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:16px 0}#pick .card{text-align:left;color:#111;align-content:start}#pick svg{width:100%;aspect-ratio:16/10;background:#f4f4f4;border-radius:8px}</style>`);
+const bar=document.createElement('nav');bar.id='bar';bar.innerHTML='<span><img src="/icon.svg" width="30" height="30" alt="">Stick-e-notes</span>';bar.append(out);home.prepend(bar);
+const old=nw.parentElement;sec.prepend(hi);hi.after(nw);nw.style.justifySelf='start';old.remove();
+list.insertAdjacentHTML('beforebegin','<div><h2>Recent canvases</h2><input id="find" placeholder="Search canvases" style="width:100%;margin-top:10px"></div>');
+document.querySelector('#find').oninput=e=>list.querySelectorAll('.card').forEach(c=>c.hidden=!c.querySelector('h2').textContent.toLowerCase().includes(e.target.value.toLowerCase()));
 
 const id=()=>crypto.randomUUID().slice(0,8);
 const note=(x,y,color,html,w=220,h=200)=>({id:id(),type:'note',x,y,w,h,color,size:20,html});
-const arrow=x=>({id:id(),type:'connector',x,y:-10,w:100,h:20,pts:[[0,10],[50,10],[100,10]],color:'#111'});
-const T=[['Three notes','A zigzag to start from',()=>[note(-230,-330,'#ffe66d','<b>First thought</b><br>Click to edit me.'),note(10,-100,'#9ee6ff','<b>Second</b><br>Add a detail here.'),note(-230,130,'#ff9fb2','<b>Third</b><br>What happens next?')]],
- ['Checklist','Six tasks with checkboxes',()=>[note(-160,-190,'#ffe66d','<b>Today</b><ul class="checks">'+['Read emails','Finish the report','Call a friend','Buy groceries','30 minute walk','Plan tomorrow'].map(t=>`<li>${t}</li>`).join('')+'</ul>',320,370)]],
- ['Connected ideas','Three notes showing a relation',()=>[note(-430,-100,'#ff9fb2','<b>Problem</b><br>I forget my ideas.'),arrow(-210),note(-110,-100,'#ffe66d','<b>Idea</b><br>Put them on one canvas.'),arrow(110),note(210,-100,'#b8f28a','<b>Action</b><br>Add one note a day.')]]];
-grid.innerHTML='';
-T.forEach(([name,sub,make])=>{const b=document.createElement('button');b.className='alt card';b.innerHTML=`<b>${name}</b><small>${sub}</small>`;grid.append(b);
- b.onclick=async()=>{b.disabled=true;try{const c=await store.create(name);await store.put(c,{S:{items:make(),spots:[]},cam:{x:0,y:0,z:innerWidth<700?.45:1}});location.href='canvas.html?id='+c}catch(e){alert(e.message);b.disabled=false}}});
+const cycle=()=>{const P=(deg,r=330)=>[Math.cos(deg*Math.PI/180)*r,Math.sin(deg*Math.PI/180)*r],C=['#ffe66d','#9ee6ff','#b8f28a','#ff9fb2','#d7b8ff'];
+ return ['<b>1. Plan</b><br>Pick one goal.','<b>2. Build</b><br>Make a first version.','<b>3. Test</b><br>Try it with people.','<b>4. Learn</b><br>Note what broke.','<b>5. Improve</b><br>Fix it, then plan again.'].flatMap((t,i)=>{const d=i*72-90,[cx,cy]=P(d),p=[P(d+22),P(d+36,345),P(d+50)],x=Math.min(...p.map(q=>q[0])),y=Math.min(...p.map(q=>q[1]));
+ return [note(cx-95,cy-75,C[i],t,190,150),{id:id(),type:'curve',x,y,w:Math.max(20,Math.max(...p.map(q=>q[0]))-x),h:Math.max(20,Math.max(...p.map(q=>q[1]))-y),pts:p.map(q=>[q[0]-x,q[1]-y]),color:'#111'}]})};
+const T=[['Blank canvas','Start from nothing.',()=>[]],
+['Three notes','Three colored notes in a zigzag.',()=>[note(-230,-330,'#ffe66d',''),note(10,-100,'#9ee6ff',''),note(-230,130,'#ff9fb2','')]],
+['Checklist','A titled note with six checkboxes.',()=>[note(-160,-210,'#ffe66d','<h3>Checklist</h3><ul class="checks">'+['Read emails','Finish the report','Call a friend','Buy groceries','30 minute walk','Plan tomorrow'].map(t=>`<li>${t}</li>`).join('')+'</ul>',320,400)]],
+['Cycle of ideas','Five linked notes that loop around.',cycle]];
+const pic=it=>{const x=Math.min(-300,...it.map(o=>o.x))-20,y=Math.min(-200,...it.map(o=>o.y))-20,w=Math.max(300,...it.map(o=>o.x+o.w))-x+20,h=Math.max(200,...it.map(o=>o.y+o.h))-y+20;
+ return `<svg viewBox="${x} ${y} ${w} ${h}">${it.map(o=>o.pts?`<path fill="none" stroke="#111" stroke-width="8" d="M${o.pts[0].map((v,i)=>v+[o.x,o.y][i])}Q${o.pts[1].map((v,i)=>v+[o.x,o.y][i])} ${o.pts[2].map((v,i)=>v+[o.x,o.y][i])}"/>`:`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.color}"/>`+(o.html.includes('checks')?[1,2,3,4,5,6].map(i=>`<path stroke="#111" stroke-width="8" d="M${o.x+40} ${o.y+60+i*48}h220"/>`).join(''):'')).join('')}</svg>`};
+const dlg=document.createElement('dialog');dlg.id='pick';dlg.innerHTML='<h2>New canvas</h2><input id="cname" placeholder="Canvas name (optional)" style="width:100%;margin-top:10px"><div class="grid"></div><button class="alt">Cancel</button>';document.body.append(dlg);
+dlg.lastElementChild.onclick=()=>dlg.close();
+T.forEach(([name,sub,make])=>{const b=document.createElement('button');b.className='alt card';b.innerHTML=pic(make())+`<b>${name}</b><small>${sub}</small>`;dlg.querySelector('.grid').append(b);
+ b.onclick=async()=>{b.disabled=true;try{const c=await store.create(dlg.querySelector('#cname').value.trim()||name);await store.put(c,{S:{items:make(),spots:[]},cam:{x:0,y:0,z:Math.min(1,innerWidth/880,innerHeight/880)}});location.href='canvas.html?id='+c}catch(e){alert(e.message);b.disabled=false}}});
+nw.onclick=()=>dlg.showModal();
 })();
