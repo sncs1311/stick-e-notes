@@ -63,7 +63,7 @@ const boardId=new URLSearchParams(location.search).get("id");
 let st,dirty=false,ready=false;
 const flush=async()=>{clearTimeout(st);if(!ready||!dirty)return true;dirty=false;try{await store.put(boardId,{S,cam});return true}catch(e){dirty=true;$('#name').placeholder='Not saved: '+e.message;return false}};
 const save=()=>{if(!ready)return;dirty=true;clearTimeout(st);st=setTimeout(flush,800)};
-const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()};
+let snap=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()};
 const toWorld=(px,py)=>({x:cam.x+(px-innerWidth/2)/cam.z,y:cam.y+(py-innerHeight/2)/cam.z});
 function paint(){const z=cam.z,ox=innerWidth/2-cam.x*z,oy=innerHeight/2-cam.y*z;world.style.transform=`translate(${ox}px,${oy}px) scale(${z})`;
  view.style.backgroundSize=[200,200,40,40].map(n=>`${n*z}px ${n*z}px`).join();view.style.backgroundPosition=`${ox}px ${oy}px`;$('#zv').textContent=Math.round(z*100)+'%';drawMap();save()}
@@ -134,5 +134,5 @@ addEventListener('resize',paint);
 document.querySelectorAll('[data-add]').forEach(b=>{const t=b.dataset.add;if(SH[t])b.innerHTML=`<svg viewBox="0 0 100 100">${SH[t]}</svg>`,b.title=b.ariaLabel=t});
 $('#back').onclick=async v=>{v.preventDefault();if(await flush()||confirm('Changes are not saved. Leave anyway?'))location.href='/'};
 addEventListener('beforeunload',v=>{if(dirty){flush();v.preventDefault()}});
-(async()=>{try{if(!await store.user())throw 0;const d=await store.get(boardId);if(d.S){S=d.S;cam=d.cam}render();ready=true}catch(e){location.href='/'}})();
-</script></body></html>
+addEventListener("DOMContentLoaded",async()=>{try{if(!await store.user())throw 0;const d=await store.get(boardId);if(d.S){S=d.S;cam=d.cam}render();ready=true}catch(e){location.href="/"}});
+</script><script src="extra.js"></script></body></html>

@@ -18,4 +18,4 @@ l.forEach(b=>{const c=document.createElement('div');c.className='card';c.innerHT
 c.children[0].textContent=b.name;c.children[1].textContent='Edited '+new Date(b.updated_at).toLocaleDateString();c.children[2].href='canvas.html?id='+b.id;
 c.children[3].onclick=async()=>{if(confirm('Delete '+b.name+'?')){await store.remove(b.id);list()}};$('#list').append(c)})}
 store.user().then(u=>{if(!u)return;$('#landing').hidden=true;$('#home').hidden=false;$('#hi').textContent='Hi '+u.name;list()});
-</script></body></html>
+</script><script src="dash.js"></script></body></html>
