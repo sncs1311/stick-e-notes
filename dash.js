@@ -55,7 +55,7 @@ const cycle=()=>{const P=(deg,r=330)=>[Math.cos(deg*Math.PI/180)*r,Math.sin(deg*
  return ['<b>1. Plan</b><br>Pick one goal.','<b>2. Build</b><br>Make a first version.','<b>3. Test</b><br>Try it with people.','<b>4. Learn</b><br>Note what broke.','<b>5. Improve</b><br>Fix it, then plan again.'].flatMap((t,i)=>{const d=i*72-90,[cx,cy]=P(d),p=[P(d+22),P(d+36,345),P(d+50)],x=Math.min(...p.map(q=>q[0])),y=Math.min(...p.map(q=>q[1]));
  return [note(cx-95,cy-75,C[i],t,190,150),{id:id(),type:'curve',x,y,w:Math.max(20,Math.max(...p.map(q=>q[0]))-x),h:Math.max(20,Math.max(...p.map(q=>q[1]))-y),pts:p.map(q=>[q[0]-x,q[1]-y]),color:'#111'}]})};
 const T=[['Blank canvas','Start from nothing.',()=>[]],
-['Three notes','Three colored notes in a zigzag.',()=>[note(-230,-330,'#ffe66d',''),note(10,-100,'#9ee6ff',''),note(-230,130,'#ff9fb2','')]],
+['Three notes','Three colored notes in a zigzag.',()=>[note(-230,-330,'#ffe66d','<b>First</b><br>Click to edit.'),note(10,-100,'#9ee6ff','<b>Second</b><br>Add a detail.'),note(-230,130,'#ff9fb2','<b>Third</b><br>What is next?')]],
 ['Checklist','A titled note with six checkboxes.',()=>[note(-160,-210,'#ffe66d','<h3>Checklist</h3><ul class="checks">'+['Read emails','Finish the report','Call a friend','Buy groceries','30 minute walk','Plan tomorrow'].map(t=>`<li>${t}</li>`).join('')+'</ul>',320,400)]],
 ['Cycle of ideas','Five linked notes that loop around.',cycle]];
 const pic=it=>{const x=Math.min(-300,...it.map(o=>o.x))-20,y=Math.min(-200,...it.map(o=>o.y))-20,w=Math.max(300,...it.map(o=>o.x+o.w))-x+20,h=Math.max(200,...it.map(o=>o.y+o.h))-y+20;
@@ -65,4 +65,17 @@ dlg.lastElementChild.onclick=()=>dlg.close();
 T.forEach(([name,sub,make])=>{const b=document.createElement('button');b.className='alt card';b.innerHTML=pic(make())+`<b>${name}</b><small>${sub}</small>`;dlg.querySelector('.grid').append(b);
  b.onclick=async()=>{b.disabled=true;try{const c=await store.create(dlg.querySelector('#cname').value.trim()||name);await store.put(c,{S:{items:make(),spots:[]},cam:{x:0,y:0,z:Math.min(1,innerWidth/880,innerHeight/880)}});location.href='canvas.html?id='+c}catch(e){alert(e.message);b.disabled=false}}});
 nw.onclick=()=>dlg.showModal();
+})();
+;(()=>{
+const home=document.querySelector('#home'),sec=home.querySelector('section'),hi=document.querySelector('#hi'),nw=document.querySelector('#new'),list=document.querySelector('#list'),find=document.querySelector('#find'),head=find.parentElement,dlg=document.querySelector('#pick');
+document.head.insertAdjacentHTML('beforeend',`<style>#wrap{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 66px)}#side{background:#fff;border-right:1px solid #ddd;padding:20px 14px;display:flex;flex-direction:column;gap:8px;align-items:stretch}#side button{background:#fff;color:#111;text-align:left}#side button.on{background:#111;color:#fff}#home section{margin:0;padding:32px;gap:24px;width:100%;align-content:start}#home #new{justify-self:stretch;border-radius:999px;padding:20px;font-size:20px}#quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}#quick .card{color:#111}#quick svg{width:100%;aspect-ratio:16/10;background:#f4f4f4;border-radius:8px}#list.recent .card:nth-child(n+7){display:none}@media(max-width:700px){#wrap{display:block}#side{flex-direction:row;border:0}#home section{padding:20px}}</style>`);
+const wrap=document.createElement('div');wrap.id='wrap';const side=document.createElement('aside');side.id='side';wrap.append(side,sec);home.append(wrap);
+const title=document.createElement('small');title.textContent='DASHBOARD';sec.prepend(title);
+const greet=()=>{if(hi.textContent.startsWith('Hi '))hi.textContent='Welcome '+hi.textContent.slice(3)};new MutationObserver(greet).observe(hi,{childList:true});greet();
+nw.textContent='+  New canvas';
+const quick=document.createElement('div');quick.id='quick';nw.after(quick);
+[...dlg.querySelectorAll('.card')].slice(1).forEach(src=>{const b=document.createElement('button');b.className='alt card';b.innerHTML=src.innerHTML;b.onclick=()=>src.click();quick.append(b)});
+const view=all=>{head.querySelector('h2').textContent=all?'All canvases':'Recent canvases';find.hidden=!all;find.value='';list.querySelectorAll('.card').forEach(c=>c.hidden=false);list.classList.toggle('recent',!all);quick.hidden=all;[...side.children].forEach((b,i)=>b.classList.toggle('on',i==(all?1:2)))};
+[['+ New',()=>dlg.showModal()],['Open',()=>view(true)],['Recent',()=>view(false)]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;side.append(b)});
+view(false);
 })();
