@@ -30,3 +30,33 @@ const thumbs=()=>list.querySelectorAll('.card').forEach(async c=>{if(c.dataset.t
  c.insertAdjacentHTML('beforeend',`<svg class="thumb" viewBox="${x-20} ${y-20} ${w+40} ${h+40}">${it.map(o=>`<rect x="${+o.x}" y="${+o.y}" width="${+o.w}" height="${+o.h}" fill="${/^#\w+$/.test(o.color)?o.color:'#ccc'}"/>`).join('')}</svg>`)}catch(e){}});
 new MutationObserver(thumbs).observe(list,{childList:true});thumbs();
 })();
+;(()=>{
+document.head.insertAdjacentHTML('beforeend',`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&family=Lora&family=Roboto+Mono&family=Kalam&display=swap"><style>
+header,footer{text-align:left}header p{margin-left:0;margin-right:0}
+.board i.t{width:7%;min-height:9%;padding:0}.board b.pin{position:absolute;background:#111;color:#fff;border-radius:20px;padding:2px 10px;font-size:12px}.board .bar2{position:absolute;left:4%;bottom:5%;background:#fff;border:1px solid #ccc;border-radius:8px;padding:4px 10px;font-size:12px}
+#home{display:grid;grid-template-columns:220px 1fr;min-height:100vh;background:#f7f7f7}#home[hidden]{display:none}
+#home aside{background:#fff;border-right:1px solid #ddd;padding:24px 18px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}#home aside a{text-decoration:none}#home aside #out{margin-top:auto}
+#home section{max-width:none;width:100%;margin:0;padding:32px;align-content:start}#hi{padding:0;border:0;font-size:34px}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.stats div,#home .card{background:#fff;border:1px solid #ddd;border-radius:12px}.stats div{padding:18px}.stats b{display:block;font-size:28px}
+@media(max-width:700px){#home{grid-template-columns:1fr}#home aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}#home section{padding:20px}}</style>`);
+const home=document.querySelector('#home'),sec=home.querySelector('section'),hi=document.querySelector('#hi'),nw=document.querySelector('#new'),out=document.querySelector('#out'),list=document.querySelector('#list');
+home.insertAdjacentHTML('afterbegin','<aside><b>Stick-e-notes</b><a href="#hi">Dashboard</a><a href="#tpl">Templates</a><a href="#list">My canvases</a></aside>');
+home.querySelector('aside').append(out);
+const old=nw.parentElement,head=document.createElement('div');head.className='head';head.append(hi,nw);sec.prepend(head);old.remove();
+head.insertAdjacentHTML('afterend','<div class="stats"><div>Canvases<b id="s1">–</b></div><div>Notes<b id="s2">–</b></div><div>Last edited<b id="s3">–</b></div><div>Continue<b><a id="s4" href="#list">–</a></b></div></div>');
+[...sec.querySelectorAll('h2')][0].id='tpl';
+let run=0;const stats=async()=>{const id=++run;try{const l=await store.list();let n=0;for(const b of l)n+=((await store.get(b.id)).S?.items||[]).filter(o=>o.type=='note').length;if(id!=run)return;
+ const $=s=>document.querySelector(s);$('#s1').textContent=l.length;$('#s2').textContent=n;$('#s3').textContent=l[0]?new Date(l[0].updated_at).toLocaleDateString():'Never';if(l[0]){$('#s4').textContent=l[0].name;$('#s4').href='canvas.html?id='+l[0].id}}catch(e){}};
+store.user().then(u=>{if(u){stats();new MutationObserver(stats).observe(list,{childList:true})}});
+
+const col=['#ffe66d','#9ee6ff','#ff9fb2','#b8f28a'];
+const many=Array.from({length:42},(_,i)=>{const g=i%3;return `<i class="t" style="left:${6+g*32+(i*13%23)}%;top:${8+(i*29%70)}%;background:${col[(g+(i%7==0))%4]};rotate:${i*17%13-6}deg"></i>`}).join('');
+const n=(x,y,c,style,t)=>`<i style="left:${x}%;top:${y}%;background:${col[c]};${style}">${t}</i>`;
+const pin=(x,y,t)=>`<b class="pin" style="left:${x}%;top:${y}%">📍 ${t}</b>`;
+const ex=[
+ `<div class="board">${many}<span class="bar2">Zoom 25% · 42 notes</span></div>`,
+ `<div class="board">${n(5,8,0,'font:700 26px Caveat,cursive','Big headline')}${n(37,14,1,'font:13px Roboto Mono,monospace','• bullet lists<br>• <u>underline</u><br>• <s>done</s>')}${n(69,8,2,'font:italic 16px Lora,serif','<mark style="background:#fff200">Highlight</mark> what matters')}${n(21,52,3,'font:18px Kalam,cursive;text-align:center','<b>Bold</b> and centred')}<span class="bar2" style="left:52%">Font: Caveat ▾ · 24 px ▾ · <b>B</b> <em>I</em> <u>U</u></span></div>`,
+ `<div class="board"><svg viewBox="0 0 100 62" preserveAspectRatio="none"><path stroke-dasharray="2 2" d="M18 18Q45 0 72 22T40 50"/></svg>${[[6,20,0],[13,30,0],[62,28,1],[72,40,1],[28,66,2],[40,72,2]].map(([x,y,c])=>`<i class="t" style="left:${x}%;top:${y}%;background:${col[c]}"></i>`).join('')}${pin(8,8,'1 Exam prep')}${pin(64,16,'2 Trip plan')}${pin(36,54,'3 App ideas')}</div>`];
+document.querySelectorAll('.feature .board').forEach((b,i)=>b.outerHTML=ex[i]);
+})();

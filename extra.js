@@ -102,3 +102,13 @@ const near=()=>{const c=$('#tour');if(!c)return;const t=document.querySelector('
 new MutationObserver(near).observe(document.body,{childList:true});near();addEventListener('resize',near);
 addEventListener('DOMContentLoaded',()=>setTimeout(paint,600));
 })();
+;(()=>{
+const css=document.createElement('style');css.textContent='#view{background-image:radial-gradient(circle,#0004 1.3px,transparent 1.8px)!important}';document.head.append(css);
+const prev=paint;paint=()=>{prev();let g=40*cam.z;while(g<18)g*=2;const x=innerWidth/2-cam.x*cam.z-g/2,y=innerHeight/2-cam.y*cam.z-g/2;view.style.backgroundSize=`${g}px ${g}px`;view.style.backgroundPosition=`${x}px ${y}px`};
+const sel2=document.createElement('select');sel2.title='Text size';[12,14,16,18,20,24,28,32,40,48,64].forEach(n=>sel2.add(new Option(n+' px',n)));
+fmt.querySelector('select').after(sel2);let r;
+const current=()=>{const s=getSelection();return editing&&!s.isCollapsed?parseFloat(getComputedStyle(s.anchorNode.parentElement).fontSize):sel?.size};
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(editing&&s.rangeCount&&els.get(editing.id).contains(s.anchorNode)){r=s.getRangeAt(0).cloneRange();sel2.value=Math.round(current())}});
+sel2.onpointerdown=()=>{if(sel?.size)sel2.value=Math.round(current())};
+sel2.onchange=()=>{if(editing&&r){els.get(editing.id).firstChild.focus();getSelection().removeAllRanges();getSelection().addRange(r)}size(+sel2.value-current())};
+})();
