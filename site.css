@@ -1,0 +1,15 @@
+*{box-sizing:border-box;margin:0}
+body{background:#08213f linear-gradient(#5ee7ff14 1px,transparent 1px) 0 0/32px 32px;background-image:linear-gradient(#5ee7ff14 1px,transparent 1px),linear-gradient(90deg,#5ee7ff14 1px,transparent 1px);color:#e8f6ff;font:16px/1.6 'Bricolage Grotesque',system-ui,sans-serif}
+header,section,footer{max-width:960px;margin:auto;padding:64px 20px}
+h1{font-size:clamp(42px,9vw,88px);line-height:1}h2{font-size:28px}
+button,.btn{font:inherit;font-weight:600;background:#5ee7ff;color:#05152b;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+button.alt{background:transparent;color:#5ee7ff;border:1px solid #5ee7ff66}
+#top{position:fixed;right:16px;top:16px;display:none}
+.feature{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;align-items:center}
+.note{background:#ffe66d;color:#14211f;padding:28px;min-height:170px;rotate:-2deg;font:20px Kalam,cursive;box-shadow:0 18px 24px -12px #000}
+dialog{margin:auto;width:min(360px,92vw);background:#0d2d52;color:inherit;border:1px solid #5ee7ff77;border-radius:14px;padding:24px}dialog::backdrop{background:#020a16cc}
+form{display:grid;gap:10px}input{font:inherit;padding:10px;border-radius:8px;border:1px solid #5ee7ff55;background:#05152b;color:inherit}
+a{color:#5ee7ff}.stack{display:grid;gap:10px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:24px}.card{border:1px solid #5ee7ff55;border-radius:12px;padding:18px;display:grid;gap:10px}
+[hidden]{display:none!important}
+body{background:#fff;color:#111}header,footer{text-align:center}header{padding-top:120px}h1{letter-spacing:-.03em}button,.btn{background:#111;color:#fff}button.alt{background:#fff;color:#111;border:1px solid #ccc}a{color:#111}dialog{background:#fff;border-color:#ddd}dialog::backdrop{background:#0008}input{background:#fff;border-color:#ccc}.card{border-color:#ddd}.feature .note{box-shadow:0 18px 24px -14px #0006}.feature:nth-child(2) .note{background:#9ee6ff;rotate:2deg}.feature:nth-child(3) .note{background:#ff9fb2}
