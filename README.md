@@ -7,7 +7,7 @@ Sticky notes on an infinite blueprint canvas. Plain HTML, no build step.
 ## Accounts (Supabase)
 1. Create a project at supabase.com and run `schema.sql` in the SQL editor.
 2. Put the project URL and anon/publishable key in `config.js`. Never use the secret/service key.
-3. Authentication > Providers: enable Google, GitHub, Apple (Apple needs a paid Apple Developer account).
+3. Authentication > Providers: enable Google and GitHub.
 4. Authentication > URL Configuration: set your Vercel URL (and localhost for testing).
 
 ## GitHub
