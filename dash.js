@@ -9,7 +9,7 @@ const box=document.createElement('div');box.innerHTML='<h2>Start from a template
 for(const[name,heads]of Object.entries(T)){const b=el(`<button class="alt card"><b>${name}</b><small>${heads.join(' · ')}</small></button>`,box.querySelector('.grid'));
  b.onclick=async()=>{b.disabled=true;try{const id=await store.create(name);await store.put(id,{S:{items:heads.map((h,i)=>note(i*260-370,['#ffe66d','#9ee6ff','#b8f28a'][i],`<b>${h}</b>`)),spots:[]},cam:{x:0,y:0,z:1}});location.href='canvas.html?id='+id}catch(e){alert(e.message);b.disabled=false}}}
 box.querySelector('#find').oninput=e=>list.querySelectorAll('.card').forEach(c=>c.hidden=!c.firstChild.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
-el('<p style="margin-top:40px"><b>Tips:</b> double-click a note to write. Pinch or Ctrl+scroll to zoom. Press ? on a canvas to replay the tutorial.</p>',home);
+el('<p style="margin-top:40px"><b>Tips:</b> click a note to open it. Pinch or Ctrl+scroll to zoom. Press ? on a canvas to replay the tutorial.</p>',home);
 })();
 ;(()=>{
 const css=document.createElement('style');css.textContent=`
@@ -64,4 +64,22 @@ document.querySelectorAll('.feature .board').forEach((b,i)=>b.outerHTML=ex[i]);
 document.head.insertAdjacentHTML('beforeend','<style>#nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:#111;color:#fff}#nav span{display:flex;align-items:center;gap:10px;font-weight:800}#nav img{width:30px;height:30px}#nav #top{position:static;display:inline-block!important;background:#fff;color:#111}#landing{padding-top:64px}</style>');
 const nav=document.createElement('nav');nav.id='nav';nav.innerHTML='<span><img src="/icon.svg" alt="">Stick-e-notes</span>';
 nav.append(document.querySelector('#top'));document.querySelector('#landing').prepend(nav);
+})();
+;(()=>{
+const sec=document.querySelector('#home section'),tpl=document.querySelector('#tpl');if(!tpl)return;
+const grid=tpl.nextElementSibling,title=grid.nextElementSibling,find=document.querySelector('#find'),list=document.querySelector('#list'),head=sec.querySelector('.head'),stats=sec.querySelector('.stats'),tips=sec.lastElementChild;
+document.head.insertAdjacentHTML('beforeend','<style>#home aside a{padding:8px 10px;border-radius:8px;cursor:pointer}#home aside a.on{background:#111;color:#fff}#list.recent .card:nth-child(n+4){display:none}</style>');
+const links=[...document.querySelectorAll('#home aside a')];
+const show=v=>{links.forEach((a,i)=>a.classList.toggle('on',i==v));head.hidden=stats.hidden=tips.hidden=v!=0;tpl.hidden=grid.hidden=v!=1;title.hidden=v==1;find.hidden=v!=2;title.textContent=v==0?'Recent canvases':'My canvases';list.hidden=v==1;list.classList.toggle('recent',v==0);find.value='';list.querySelectorAll('.card').forEach(c=>c.hidden=false);scrollTo(0,0)};
+links.forEach((a,i)=>a.onclick=e=>{e.preventDefault();show(i)});show(0);
+
+const id=()=>crypto.randomUUID().slice(0,8);
+const note=(x,y,color,html,w=220,h=200)=>({id:id(),type:'note',x,y,w,h,color,size:20,html});
+const arrow=x=>({id:id(),type:'connector',x,y:-10,w:100,h:20,pts:[[0,10],[50,10],[100,10]],color:'#111'});
+const T=[['Three notes','A zigzag to start from',()=>[note(-230,-330,'#ffe66d','<b>First thought</b><br>Click to edit me.'),note(10,-100,'#9ee6ff','<b>Second</b><br>Add a detail here.'),note(-230,130,'#ff9fb2','<b>Third</b><br>What happens next?')]],
+ ['Checklist','Six tasks with checkboxes',()=>[note(-160,-190,'#ffe66d','<b>Today</b><ul class="checks">'+['Read emails','Finish the report','Call a friend','Buy groceries','30 minute walk','Plan tomorrow'].map(t=>`<li>${t}</li>`).join('')+'</ul>',320,370)]],
+ ['Connected ideas','Three notes showing a relation',()=>[note(-430,-100,'#ff9fb2','<b>Problem</b><br>I forget my ideas.'),arrow(-210),note(-110,-100,'#ffe66d','<b>Idea</b><br>Put them on one canvas.'),arrow(110),note(210,-100,'#b8f28a','<b>Action</b><br>Add one note a day.')]]];
+grid.innerHTML='';
+T.forEach(([name,sub,make])=>{const b=document.createElement('button');b.className='alt card';b.innerHTML=`<b>${name}</b><small>${sub}</small>`;grid.append(b);
+ b.onclick=async()=>{b.disabled=true;try{const c=await store.create(name);await store.put(c,{S:{items:make(),spots:[]},cam:{x:0,y:0,z:innerWidth<700?.45:1}});location.href='canvas.html?id='+c}catch(e){alert(e.message);b.disabled=false}}});
 })();

@@ -52,7 +52,7 @@ q('Highlight').onclick=()=>{cmd('hiliteColor',lit()?'transparent':'#fff200');sta
 q('Red text').onclick=()=>{cmd('foreColor',red()?'#14211f':'#c4150f');state()};
 document.addEventListener('selectionchange',state);fmt.addEventListener('click',state);
 
-const steps=[['#tools [data-add=note]','Add a note: pick it, then click the canvas. A red preview means it overlaps.'],['#colors','Choose a color for notes and shapes.'],['#tools details','Shapes and arrows. Drag the round handles to bend or rotate.'],[null,'Double-click a note to write. Text tools appear on top; dark buttons are on.'],['#tools [title^="View"]','View mode moves around without shifting anything. Edit mode changes things.'],['#zoom','Zoom, or jump back to the centre.'],['#side','Save travel points, and click the minimap to move.']];
+const steps=[['#tools [data-add=note]','Add a note: pick it, then click the canvas. A red preview means it overlaps.'],['#colors','Choose a color for notes and shapes.'],['#tools details','Shapes and arrows. Drag the round handles to bend or rotate.'],[null,'Click a note to open and edit it. Dark text buttons are on.'],['#tools [title^="View"]','View mode moves around without shifting anything. Edit mode changes things.'],['#zoom','Zoom, or jump back to the centre.'],['#side','Save travel points, and click the minimap to move.']];
 let n=0,card;
 function tour(){document.querySelector('.lit')?.classList.remove('lit');card?.remove();if(n>=steps.length){try{localStorage.setItem('sen-tour',1)}catch(e){}return}
  const[s,t]=steps[n];s&&$(s)?.classList.add('lit');card=document.createElement('section');card.id='tour';card.innerHTML=`<small>${n+1} of ${steps.length}</small><p>${t}</p><div></div>`;document.body.append(card);
@@ -111,4 +111,30 @@ const current=()=>{const s=getSelection();return editing&&!s.isCollapsed?parseFl
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(editing&&s.rangeCount&&els.get(editing.id).contains(s.anchorNode)){r=s.getRangeAt(0).cloneRange();sel2.value=Math.round(current())}});
 sel2.onpointerdown=()=>{if(sel?.size)sel2.value=Math.round(current())};
 sel2.onchange=()=>{if(editing&&r){els.get(editing.id).firstChild.focus();getSelection().removeAllRanges();getSelection().addRange(r)}size(+sel2.value-current())};
+})();
+;(()=>{
+document.head.insertAdjacentHTML('beforeend',`<style>.txt{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow-x:hidden;min-width:0}
+ul.checks{list-style:none;padding:0!important;margin:6px 0}ul.checks li{position:relative;padding-left:28px;min-height:1.5em;border-bottom:1px solid #0006;margin-bottom:4px}ul.checks li::before{content:'';position:absolute;left:2px;top:.25em;width:.8em;height:.8em;border:2px solid #111;border-radius:3px;cursor:pointer}ul.checks li.done{text-decoration:line-through}ul.checks li.done::before{content:'✓';line-height:.8em;background:#fff}
+#veil{position:fixed;inset:0;z-index:15;background:#0003;backdrop-filter:blur(5px)}
+.it.open{position:fixed!important;left:50%!important;top:56%!important;translate:-50% -50%!important;rotate:none!important;z-index:16;outline:0!important;box-shadow:0 30px 60px -20px #0009!important;cursor:auto}.open::before,.open::after,.open s{display:none!important}</style>`);
+const veil=document.createElement('div');veil.id='veil';veil.hidden=true;veil.style.display='none';document.body.append(veil);
+let card=null,at=0;
+const close=()=>{if(!card)return;const o=card,e=els.get(o.id);card=null;veil.style.display='none';stopEdit();if(e){e.classList.remove('open');e.style.scale='';world.insertBefore(e,ghost)}drawMap();drawSpots();save()};
+const open=o=>{if(card==o)return;close();card=o;at=Date.now();const e=els.get(o.id);o.vx=o.vy=0;e.classList.add('open');e.style.scale=Math.max(.6,Math.min(1.7,(innerHeight-230)/o.h,(innerWidth-32)/o.w));document.body.append(e);veil.style.display='block'};
+const ed=edit;edit=o=>{if(o.type!='note')return;open(o);ed(o)};
+const sl=select;select=o=>{if(card&&o!=card)close();sl(o)};
+const rn=render;render=()=>{card=null;veil.style.display='none';rn()};
+veil.onpointerdown=()=>{if(Date.now()-at>300){close();select(null)}};
+addEventListener('keydown',v=>{if(v.key=='Escape')close()});
+view.ondblclick=null;
+let d=null;
+view.addEventListener('pointerdown',v=>{const e=v.target.closest('.it.note');d=!tool&&e&&!v.target.matches('s,.rz')?{e,x:v.clientX,y:v.clientY}:null},true);
+view.addEventListener('pointerup',v=>{if(d&&Math.hypot(v.clientX-d.x,v.clientY-d.y)<5){const o=item(d.e.dataset.id);if(o)document.body.classList.contains('viewing')?open(o):edit(o)}d=null});
+
+const here=()=>{const n=getSelection().anchorNode;return (n?.nodeType==1?n:n?.parentElement)?.closest('ul.checks')};
+const keep=()=>{if(sel?.type=='note'){sel.html=els.get(sel.id).firstChild.innerHTML;save()}};
+const cb=btn('☑','Checklist',()=>{if(sel?.type!='note')return;if(here())cmd('insertUnorderedList');else{if(editing&&document.queryCommandState('insertUnorderedList'))cmd('insertUnorderedList');cmd('insertUnorderedList');const n=getSelection().anchorNode,u=(n?.nodeType==1?n:n?.parentElement)?.closest('ul')||els.get(sel.id).firstChild.querySelector('ul');u?.classList.add('checks')}keep()});
+document.addEventListener('selectionchange',()=>cb.classList.toggle('on',!!(editing&&here())));
+document.addEventListener('keyup',v=>{if(v.key=='Enter'&&editing&&here()){const n=getSelection().anchorNode,li=(n.nodeType==1?n:n.parentElement).closest('li');li?.classList.remove('done');keep()}});
+document.addEventListener('pointerdown',v=>{const li=v.target.closest?.('.open ul.checks li');if(!li||document.body.classList.contains('viewing'))return;const r=li.getBoundingClientRect();if(v.clientX-r.left<28*r.width/li.offsetWidth){v.preventDefault();li.classList.toggle('done');card.html=els.get(card.id).firstChild.innerHTML;save()}},true);
 })();
