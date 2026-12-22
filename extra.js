@@ -284,7 +284,7 @@ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.id=
 let snapOn=true;try{snapOn=localStorage.getItem('sen-snap')!='0'}catch(e){}
 const sn=btn('<svg class="ico" viewBox="0 0 24 24"><path d="M4 4v10a8 8 0 0016 0V4h-5v10a3 3 0 01-6 0V4z"/></svg>Snap','Snap and align guides (hold Alt to skip)',()=>{snapOn=!snapOn;sn.classList.toggle('on',snapOn);try{localStorage.setItem('sen-snap',snapOn?1:0)}catch(e){}},$('#tools'));
 sn.classList.toggle('on',snapOn);$('#selbtn').after(sn);
-const COL='#3356f2',clear=()=>g.replaceChildren();
+const COL='#3360f2',clear=()=>g.replaceChildren();
 const el=(t,a,p=g)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
 const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:COL,'stroke-width':1.5,'vector-effect':'non-scaling-stroke'});
 const label=(x,y,gap)=>{const f=1/cam.z,t=Math.round(gap)+' px',w=(t.length*7.5+12)*f,h=20*f;el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:5*f,fill:COL});const e=el('text',{x,y:y+4.5*f,'text-anchor':'middle','font-size':12*f,fill:'#fff','font-family':'sans-serif','font-weight':600});e.textContent=t};
@@ -313,3 +313,4 @@ view.addEventListener('pointermove',v=>{if(!(v.buttons&1))return;const gd=window
 })();
 ;document.head.insertAdjacentHTML('beforeend','<style>#rail[hidden]{display:none!important}</style>');
 ;document.head.insertAdjacentHTML('beforeend','<style>#rail{grid-template-columns:minmax(0,1fr)!important;width:40px!important;padding:8px 6px!important}#rail:hover,#rail.open,#rail:focus-within{width:284px!important}#rail .lines{padding:8px 0!important;min-width:0}#rail .rl{justify-self:start}</style>');
+;document.head.insertAdjacentHTML('beforeend','<style>#rail{top:30%!important;max-height:44vh!important;width:58px!important}#rail .lines{margin-right:20px}#rail:hover,#rail.open,#rail:focus-within{width:284px!important}#cf{margin:auto!important}</style>');
