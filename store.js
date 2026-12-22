@@ -40,6 +40,14 @@ window.store = {
     if (sb) return ok(await sb.from('boards').update({ data, updated_at }).eq('id', id));
     write('sen-boards', boards().map(b => b.id === id ? { ...b, data, updated_at } : b));
   },
+  async upload(dataUrl) {
+    if (!sb) return dataUrl;
+    const blob = await (await fetch(dataUrl)).blob();
+    const uid = (await sb.auth.getSession()).data.session.user.id;
+    const path = `${uid}/${crypto.randomUUID()}.${(blob.type.split('/')[1] || 'webp')}`;
+    ok(await sb.storage.from('board-images').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' }));
+    return sb.storage.from('board-images').getPublicUrl(path).data.publicUrl;
+  },
   async remove(id) {
     if (sb) return ok(await sb.from('boards').delete().eq('id', id));
     write('sen-boards', boards().filter(b => b.id !== id));
