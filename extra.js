@@ -177,7 +177,7 @@ const bar=document.createElement('div');bar.className='bar';bar.id='grp';bar.sty
 const cnt=document.createElement('span');cnt.style.padding='0 8px';bar.append(cnt);
 const paintMulti=()=>{els.forEach((e,id)=>e.classList.toggle('ms',multi.has(id)));bar.style.display=multi.size?'flex':'none';if(multi.size){cnt.textContent=multi.size+' selected';bar.style.top=tools.getBoundingClientRect().bottom+8+'px'}};
 const clearMulti=()=>{if(multi.size){multi.clear();paintMulti()}};
-const s0=select;select=o=>{clearMulti();s0(o)};
+const s0=select;select=o=>{clearMulti();s0(o)};window.MULTI=multi;
 const delSel=()=>{snap();const ids=[...multi];clearMulti();S.items=S.items.filter(o=>!ids.includes(o.id));ids.forEach(id=>{els.get(id)?.remove();els.delete(id)});drawSpots();paint()};
 btn('Duplicate','Duplicate selection',()=>{snap();const c=[...multi].map(id=>{const o=JSON.parse(JSON.stringify(item(id)));o.id=uid();o.x+=30;o.y+=30;return o});multi.clear();c.forEach(o=>{S.items.push(o);make(o);multi.add(o.id)});paintMulti();drawSpots();paint()},bar);
 btn('Delete','Delete selection',delSel,bar);btn('Done','Clear selection',clearMulti,bar);
@@ -198,4 +198,35 @@ view.addEventListener('pointermove',v=>{if(timer&&Math.hypot(v.clientX-tx,v.clie
 const end=()=>{clearTimeout(timer);timer=0;if(mq){mq=null;box.hidden=true;paintMulti()}if(gd){gd=null;drawSpots();save()}};
 view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);
 addEventListener('keydown',v=>{if(multi.size&&!editing){if(v.key=='Delete'||v.key=='Backspace'){v.preventDefault();delSel()}if(v.key=='Escape')clearMulti()}});
+})();
+;(()=>{
+document.head.insertAdjacentHTML('beforeend',`<style>#side{width:250px!important}#spots{max-height:42vh!important}.frame{position:absolute;border:2px dashed #8889;border-radius:14px;pointer-events:none;z-index:-1}.frame span{position:absolute;left:10px;top:-14px;background:var(--panel);color:var(--ink);font:600 13px 'Bricolage Grotesque',sans-serif;padding:2px 10px;border-radius:20px;border:1px solid #8886;white-space:nowrap}
+.og{margin-top:6px}.oh{display:grid;grid-template-columns:auto 1fr auto;align-items:center}.oh button,.or button{text-align:left}.oh b{font-weight:600}.or{display:grid;grid-template-columns:1fr auto;align-items:center;padding-left:16px}.or button:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.or select{max-width:64px;padding:2px;font-size:12px}.opt{display:flex;gap:6px;align-items:center;font-size:13px;padding:4px 2px}.opt input{margin:0}</style>`);
+const R=s=>s.r||[s.x-s.vw/2,s.y-s.vh/2,s.vw,s.vh],inside=(o,s)=>{const[x,y,w,h]=R(s),cx=o.x+o.w/2,cy=o.y+o.h/2;return cx>=x&&cx<=x+w&&cy>=y&&cy<=y+h};
+const notes=()=>S.items.filter(o=>o.type=='note'),spot=id=>S.spots.find(s=>s.id==id);
+const where=o=>{const cur=spot(o.tp);if(cur&&inside(o,cur))return;const t=S.spots.find(s=>!s.view&&inside(o,s));o.tp=t?t.id:null};
+const title=o=>{const e=els.get(o.id),t=(e?.firstChild.innerText||'').split('\n').map(x=>x.trim()).find(Boolean);return t?t.slice(0,40):'Untitled note'};
+const opts=document.createElement('label');opts.className='opt';opts.innerHTML='<input type="checkbox" id="ov"> Overview only (claims no notes)';$('#save').before(opts);
+const fr=document.createElement('label');fr.className='opt';fr.innerHTML='<input type="checkbox" id="frm" checked> Show frames';opts.before(fr);$('#frm').onchange=()=>drawSpots();
+$('#save').addEventListener('click',()=>{const s=S.spots[S.spots.length-1];if(!s||s.r)return;s.r=[s.x-s.vw/2,s.y-s.vh/2,s.vw,s.vh];s.view=$('#ov').checked;if(!s.view)notes().forEach(o=>{if(!o.tp&&inside(o,s))o.tp=s.id});$('#ov').checked=false;drawSpots();save()});
+const dr=drop;drop=p=>{dr(p);const o=S.items[S.items.length-1];if(o?.type=='note'){where(o);drawSpots()}};
+const closed=new Set();let raf=0;
+const draw=()=>{raf=0;document.querySelectorAll('.frame').forEach(f=>f.remove());const box=$('#spots');box.innerHTML='';
+ S.items.forEach(o=>{if(o.tp&&!spot(o.tp))o.tp=null});
+ if($('#frm').checked)S.spots.forEach(s=>{const[x,y,w,h]=R(s),f=document.createElement('div');f.className='frame';Object.assign(f.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});f.innerHTML='<span></span>';f.firstChild.textContent=s.name;world.insertBefore(f,ghost)});
+ const group=(id,name,s)=>{const list=notes().filter(o=>(o.tp||null)==id);if(!s&&!list.length)return;const g=document.createElement('div');g.className='og';box.append(g);
+  const h=document.createElement('div');h.className='oh';g.append(h);const t=btn(closed.has(id)?'▸':'▾','Collapse or expand',()=>{closed.has(id)?closed.delete(id):closed.add(id);drawSpots()},h);
+  const n=btn('','Travel here',()=>s?fly(s):0,h);n.innerHTML='<b></b>';n.firstChild.textContent=`${name} (${list.length})`+(s?.view?' · overview':'');
+  if(s)btn('×','Remove travel point (notes become unsorted)',()=>{snap();S.spots=S.spots.filter(q=>q!=s);drawSpots();drawMap();save()},h);
+  if(!closed.has(id))list.forEach(o=>{const r=document.createElement('div');r.className='or';g.append(r);
+   const b=btn('','Go to note',()=>{fly({x:o.x+o.w/2,y:o.y+o.h/2,z:Math.max(cam.z,1.1)})},r);b.textContent=title(o);
+   const m=document.createElement('select');m.title='Move to travel point';m.add(new Option('Unsorted',''));S.spots.forEach(q=>m.add(new Option(q.name,q.id)));m.value=o.tp||'';m.onchange=()=>{snap();o.tp=m.value||null;drawSpots();save()};r.append(m)})};
+ S.spots.forEach(s=>group(s.id,s.name,s));group(null,'Unsorted',null)};
+drawSpots=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+let snapPos=new Map();const remember=()=>{snapPos=new Map(S.items.map(o=>[o.id,[o.x,o.y,o.w,o.h]]))};
+view.addEventListener('pointerup',()=>setTimeout(()=>{let ch=false;S.items.forEach(o=>{const p=snapPos.get(o.id);if(o.type=='note'&&p&&(p[0]!=o.x||p[1]!=o.y||p[2]!=o.w||p[3]!=o.h)){const t=o.tp;where(o);ch=ch||t!=o.tp}});remember();if(ch){drawSpots();save()}}),true);
+view.addEventListener('pointerdown',remember,true);
+document.querySelectorAll('#colors button').forEach(b=>b.addEventListener('click',()=>{if(!window.MULTI?.size)return;snap();[...MULTI].forEach(id=>{const o=item(id);if(!o||o.type=='image'||o.type=='connector'||o.type=='line'||o.type=='curve'||o.type=='elbow')return;o.color=color;place(o);if(o.type!='note')els.get(id).firstChild.setAttribute('fill',color)});save();drawMap()}));
+$('[title="Edit mode"]').after($('#selbtn'));
+remember();draw();
 })();
