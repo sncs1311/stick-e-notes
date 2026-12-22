@@ -154,3 +154,18 @@ const ico=d=>`<svg class="ico" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const label=()=>{b.innerHTML=ico(dark?'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2':'M20 14A8.500 8.500 0 1110 4a7 7 0 0010 10z')+(dark?'Light':'Dark');b.title=dark?'Light mode':'Dark mode'};
 $('#bg').innerHTML=ico('M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9');$('#bg svg').style.cssText='stroke-width:2.5;margin:0';label();document.documentElement.classList.toggle('dark',dark);
 })();
+;(()=>{
+document.head.insertAdjacentHTML('beforeend',`<style>
+.it>s{background:var(--accent);border:0;border-radius:50%;width:13px;height:13px;margin:-6.5px}.it>b,.rot{background:var(--accent);border:0}
+#spots .row{display:flex;justify-content:space-between;align-items:center}#spots .row button:first-child{flex:1 1 auto;display:flex;justify-content:flex-start!important;text-align:left!important}#spots .row button:last-child{flex:0 0 auto;margin-left:auto}
+#lists{position:relative}#lists summary{height:36px;display:inline-flex;align-items:center;padding:0 10px;border-radius:6px;cursor:pointer}#lists summary:hover{background:#8881}#lists div{position:absolute;top:42px;left:0;display:flex;flex-direction:column;gap:2px;background:var(--panel);border:1px solid #8886;border-radius:10px;padding:6px;z-index:30;box-shadow:0 8px 20px #0004}#lists div button{white-space:nowrap;justify-content:flex-start}
+</style>`);
+const T=t=>fmt.querySelector(`[title="${t}"]`);
+['Smaller text','Larger text','Clear formatting'].forEach(t=>T(t)?.remove());
+const lists=document.createElement('details');lists.id='lists';lists.innerHTML='<summary>List ▾</summary><div></div>';
+const box=lists.querySelector('div');
+[['Bullet list','• Bullet list'],['Numbered list','1. Numbered list'],['Checklist','☑ Checklist']].forEach(([t,l])=>{const b=T(t);b.innerHTML=l;b.addEventListener('click',()=>setTimeout(()=>lists.open=false));box.append(b)});
+lists.querySelector('summary').onpointerdown=v=>v.preventDefault();
+['Font','Text size','Bold','Italic','Underline','Strikethrough','Highlight','Red text',lists,'Align left','Align centre','Align right','Duplicate','Delete'].forEach(x=>fmt.append(typeof x=='string'?T(x):x));
+document.addEventListener('pointerdown',v=>{if(!lists.contains(v.target))lists.open=false},true);
+})();
