@@ -230,3 +230,40 @@ document.querySelectorAll('#colors button').forEach(b=>b.addEventListener('click
 $('[title="Edit mode"]').after($('#selbtn'));
 remember();draw();
 })();
+;(()=>{
+document.head.insertAdjacentHTML('beforeend',`<style>.frame,#spots,label.opt:has(#frm){display:none!important}
+#rail{position:fixed;right:6px;top:40%;transform:translateY(-50%);z-index:18;max-height:46vh;width:34px;padding:8px;display:flex;flex-direction:column;align-items:flex-end;border-radius:14px;border:1px solid transparent;overflow:hidden;color:var(--ink);transition:width .18s}
+#rail .lines .l{height:2px;margin:8px 0 8px auto;width:12px;border-radius:2px;background:#8889}#rail .lines .l.h{width:22px;background:#888}#rail .rl{display:none;width:100%}
+#rail:hover,#rail.open,#rail:focus-within{width:280px;background:var(--panel);border-color:#8886;box-shadow:0 10px 30px #0004;overflow-y:auto;overflow-x:hidden}#rail:hover .lines,#rail.open .lines,#rail:focus-within .lines{display:none}#rail:hover .rl,#rail.open .rl,#rail:focus-within .rl{display:block}
+.rl button{background:transparent;border:0;color:inherit;font:inherit;text-align:left;padding:4px 6px;min-width:0;height:auto;display:block;cursor:pointer}.rl button:hover{font-weight:700}
+.gh{display:flex;align-items:center;margin-top:8px;font-weight:700;font-size:13px;opacity:.8}.gh .nm{flex:1;text-transform:uppercase;letter-spacing:.04em}.nr{display:flex;align-items:flex-start;position:relative;padding-left:12px}.nr .tt{flex:1;white-space:normal;overflow-wrap:anywhere}.nr .act{opacity:.55;flex:0 0 auto}.nr:hover .act{opacity:1}
+.mn{position:absolute;right:0;top:26px;z-index:5;background:var(--panel);border:1px solid #8886;border-radius:10px;padding:4px;box-shadow:0 8px 20px #0005;min-width:190px}.mn button{width:100%;white-space:normal}
+#cf{border:1px solid #8886;border-radius:12px;background:var(--panel);color:var(--ink);padding:20px;max-width:340px}#cf::backdrop{background:#0006}#cf form{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}#cf button{border:1px solid #8886}#cf button[value=yes]{background:#111;color:#fff}.dark #cf button[value=yes]{background:#eee;color:#111}.viewing .rl .act{display:none}</style>`);
+const spot=id=>S.spots.find(s=>s.id==id),notes=()=>S.items.filter(o=>o.type=='note');
+const title=o=>{const t=(els.get(o.id)?.firstChild.innerText||'').split('\n').map(x=>x.trim()).find(Boolean);return t?t.slice(0,80):'Untitled note'};
+const rail=document.createElement('nav');rail.id='rail';rail.setAttribute('aria-label','Outline');rail.innerHTML='<div class="lines"></div><div class="rl"></div>';document.body.append(rail);
+const lines=rail.firstChild,rl=rail.lastChild,cf=document.createElement('dialog');cf.id='cf';cf.innerHTML='<form method="dialog"><p></p><button value="no">Cancel</button><button value="yes">Delete</button></form>';document.body.append(cf);
+const ask=(msg,ok)=>{cf.firstChild.firstChild.textContent=msg;cf.returnValue='';cf.onclose=()=>{if(cf.returnValue=='yes')ok()};cf.showModal()};
+const closed=new Set();let raf=0,menu=null;
+const dropMenu=()=>{menu?.remove();menu=null};
+document.addEventListener('pointerdown',v=>{if(menu&&!menu.contains(v.target))dropMenu()},true);
+rail.addEventListener('click',v=>{if(matchMedia('(hover:none)').matches&&!v.target.closest('.rl'))rail.classList.toggle('open')});
+document.addEventListener('pointerdown',v=>{if(!rail.contains(v.target))rail.classList.remove('open')},true);
+const go=o=>fly({x:o.x+o.w/2,y:o.y+o.h/2,z:Math.max(cam.z,1.1)});
+const draw=()=>{raf=0;dropMenu();document.querySelectorAll('.frame').forEach(f=>f.remove());lines.innerHTML=rl.innerHTML='';S.items.forEach(o=>{if(o.tp&&!spot(o.tp))o.tp=null});let any=false;
+ const group=(id,name,s)=>{const list=notes().filter(o=>(o.tp||null)==id);if(!s&&!list.length)return;any=true;
+  lines.insertAdjacentHTML('beforeend','<div class="l h"></div>'+'<div class="l"></div>'.repeat(closed.has(id)?0:list.length));
+  const h=document.createElement('div');h.className='gh';rl.append(h);
+  btn(closed.has(id)?'▸':'▾','Collapse or expand',()=>{closed.has(id)?closed.delete(id):closed.add(id);drawSpots()},h);
+  const n=btn('','Group',()=>s?fly(s):0,h);n.className='nm';n.textContent=`${name} (${list.length})`+(s?.view?' · overview':'');
+  if(s)btn('×','Remove travel point',()=>ask(`Remove the travel point “${s.name}”? Its notes stay on the canvas as unsorted.`,()=>{snap();S.spots=S.spots.filter(q=>q!=s);drawSpots();drawMap();save()}),h).classList.add('act');
+  if(!closed.has(id))list.forEach(o=>{const r=document.createElement('div');r.className='nr';rl.append(r);
+   const t=btn('','Go to note',()=>go(o),r);t.className='tt';t.textContent=title(o);
+   const m=btn('⋯','Move this note',()=>{const was=menu;dropMenu();if(was&&was.parentNode==r)return;menu=document.createElement('div');menu.className='mn';r.append(menu);
+    if(o.tp)btn('Move out of this travel point','Unsorted',()=>{snap();o.tp=null;drawSpots();save()},menu);
+    S.spots.filter(q=>q.id!=o.tp).forEach(q=>btn('Move to '+q.name,'Move',()=>{snap();o.tp=q.id;drawSpots();save()},menu));
+    if(!menu.children.length)btn('No other travel points','None',()=>dropMenu(),menu)},r);m.classList.add('act');
+   btn('×','Delete note',()=>ask(`Delete “${title(o)}” completely? You can undo it right after.`,()=>{snap();if(sel===o)select(null);S.items=S.items.filter(q=>q!=o);els.get(o.id)?.remove();els.delete(o.id);drawSpots();drawMap();save()}),r).classList.add('act')})};
+ S.spots.forEach(s=>group(s.id,s.name,s));group(null,'Unsorted',null);rail.hidden=!any};
+drawSpots=()=>{if(!raf)raf=requestAnimationFrame(draw)};drawSpots();
+})();
