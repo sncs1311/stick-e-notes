@@ -284,7 +284,7 @@ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.id=
 let snapOn=true;try{snapOn=localStorage.getItem('sen-snap')!='0'}catch(e){}
 const sn=btn('<svg class="ico" viewBox="0 0 24 24"><path d="M4 4v10a8 8 0 0016 0V4h-5v10a3 3 0 01-6 0V4z"/></svg>Snap','Snap and align guides (hold Alt to skip)',()=>{snapOn=!snapOn;sn.classList.toggle('on',snapOn);try{localStorage.setItem('sen-snap',snapOn?1:0)}catch(e){}},$('#tools'));
 sn.classList.toggle('on',snapOn);$('#selbtn').after(sn);
-const COL='#3360f2',clear=()=>g.replaceChildren();
+const COL='#3366f2',clear=()=>g.replaceChildren();
 const el=(t,a,p=g)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
 const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:COL,'stroke-width':1.5,'vector-effect':'non-scaling-stroke'});
 const label=(x,y,gap)=>{const f=1/cam.z,t=Math.round(gap)+' px',w=(t.length*7.5+12)*f,h=20*f;el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:5*f,fill:COL});const e=el('text',{x,y:y+4.5*f,'text-anchor':'middle','font-size':12*f,fill:'#fff','font-family':'sans-serif','font-weight':600});e.textContent=t};
@@ -314,3 +314,19 @@ view.addEventListener('pointermove',v=>{if(!(v.buttons&1))return;const gd=window
 ;document.head.insertAdjacentHTML('beforeend','<style>#rail[hidden]{display:none!important}</style>');
 ;document.head.insertAdjacentHTML('beforeend','<style>#rail{grid-template-columns:minmax(0,1fr)!important;width:40px!important;padding:8px 6px!important}#rail:hover,#rail.open,#rail:focus-within{width:284px!important}#rail .lines{padding:8px 0!important;min-width:0}#rail .rl{justify-self:start}</style>');
 ;document.head.insertAdjacentHTML('beforeend','<style>#rail{top:30%!important;max-height:44vh!important;width:58px!important}#rail .lines{margin-right:20px}#rail:hover,#rail.open,#rail:focus-within{width:284px!important}#cf{margin:auto!important}</style>');
+;(()=>{
+document.head.insertAdjacentHTML('beforeend',`<style>#rail{display:none!important}
+#oltab{position:fixed;right:26px;top:14vh;z-index:17;max-height:34vh;overflow:hidden;padding:10px 8px}#oltab[hidden],#olpanel[hidden]{display:none!important}
+#oltab .l{height:2px;width:12px;margin:8px 0 8px auto;border-radius:2px;background:var(--edge);opacity:.85}#oltab .l.h{width:22px}
+#olpanel{position:fixed;right:6px;top:14vh;width:284px;box-sizing:border-box;max-height:max(200px,calc(86vh - 360px));overflow-y:auto;overscroll-behavior:contain;padding:8px;z-index:18;background:var(--panel);color:var(--ink);border:1.5px solid var(--edge);border-radius:14px;box-shadow:0 10px 30px #0004;opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .22s,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+#olpanel.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#cf{width:min(380px,90vw);padding:22px 24px!important;border:1.5px solid var(--edge)!important;border-radius:14px}#cf form{display:block!important;margin:0}#cf p{margin:0 0 20px;font:15px/1.5 'Bricolage Grotesque',sans-serif;overflow-wrap:anywhere}#cf .acts{display:flex;gap:10px;justify-content:flex-end}#cf button{min-width:90px;height:38px;padding:0 16px;border-radius:8px;border:1.5px solid var(--edge)!important;background:transparent;color:var(--ink);font:600 14px 'Bricolage Grotesque',sans-serif;cursor:pointer}#cf button[value=yes]{background:var(--edge);color:var(--panel)}</style>`);
+const rail=$('#rail'),tab=document.createElement('div'),panel=document.createElement('div');tab.id='oltab';panel.id='olpanel';
+tab.append(rail.querySelector('.lines'));panel.append(rail.querySelector('.rl'));document.body.append(tab,panel);
+const sync=()=>tab.hidden=panel.hidden=rail.hidden;new MutationObserver(sync).observe(rail,{attributes:true,attributeFilter:['hidden']});sync();
+const cf=$('#cf');cf.firstChild.innerHTML='<p></p><div class="acts"><button value="no">Cancel</button><button value="yes">Delete</button></div>';
+let t=0;const set=o=>{clearTimeout(t);t=0;panel.classList.toggle('on',o)},soon=()=>{clearTimeout(t);t=setTimeout(()=>set(false),240)};
+[tab,panel].forEach(e=>{e.addEventListener('pointerenter',v=>{if(v.pointerType!='touch')set(true)});e.addEventListener('pointerleave',v=>{if(v.pointerType!='touch')soon()})});
+tab.addEventListener('click',()=>{if(matchMedia('(hover:none)').matches)set(!panel.classList.contains('on'))});
+document.addEventListener('pointerdown',v=>{if(!panel.contains(v.target)&&!tab.contains(v.target)&&!v.target.closest('#cf'))set(false)},true);
+})();
