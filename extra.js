@@ -131,8 +131,8 @@ veil.onpointerdown=()=>{if(Date.now()-at>300){close();select(null)}};
 addEventListener('keydown',v=>{if(v.key=='Escape')close()});
 view.ondblclick=null;
 let d=null;
-view.addEventListener('pointerdown',v=>{const e=v.target.closest('.it.note');d=!tool&&e&&!v.target.matches('.it>s,.rz')?{e,x:v.clientX,y:v.clientY}:null},true);
-view.addEventListener('pointerup',v=>{if(d&&Math.hypot(v.clientX-d.x,v.clientY-d.y)<5){const o=item(d.e.dataset.id);if(o)document.body.classList.contains('viewing')?open(o):edit(o)}d=null});
+view.addEventListener('pointerdown',v=>{const e=v.target.closest('.it.note');d=!tool&&e&&!v.target.matches('.it>s,.rz')?{e,x:v.clientX,y:v.clientY,was:sel?.id==e.dataset.id}:null},true);
+view.addEventListener('pointerup',v=>{if(d&&Math.hypot(v.clientX-d.x,v.clientY-d.y)<5){const o=item(d.e.dataset.id),v2=document.body.classList.contains('viewing');if(o&&(v2||d.was))v2?open(o):edit(o)}d=null});
 
 const here=()=>{const n=getSelection().anchorNode;return (n?.nodeType==1?n:n?.parentElement)?.closest('ul.checks')};
 const keep=()=>{if(sel?.type=='note'){sel.html=els.get(sel.id).firstChild.innerHTML;save()}};
@@ -169,3 +169,4 @@ lists.querySelector('summary').onpointerdown=v=>v.preventDefault();
 ['Font','Text size','Bold','Italic','Underline','Strikethrough','Highlight','Red text',lists,'Align left','Align centre','Align right','Duplicate','Delete'].forEach(x=>fmt.append(typeof x=='string'?T(x):x));
 document.addEventListener('pointerdown',v=>{if(!lists.contains(v.target))lists.open=false},true);
 })();
+;(()=>{document.head.insertAdjacentHTML('beforeend',`<style>#side #spots .row{display:grid!important;grid-template-columns:1fr auto;align-items:center;width:100%}#side #spots .row>button:first-child{justify-content:flex-start!important;text-align:left!important;display:block!important;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}#side #spots .row>button:last-child{justify-self:end;margin:0}#side #save{justify-content:flex-start;text-align:left;padding-left:4px}#side #name{text-align:left}</style>`)})();
