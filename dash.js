@@ -105,3 +105,4 @@ const view=v=>{btns.forEach((b,i)=>b.classList.toggle('on',i==v));quick.hidden=v
 modes.forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>view(v);side.append(b);btns.push(b)});view(0);
 })();
 ;(()=>{document.head.insertAdjacentHTML('beforeend',`<style>#list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}#list .card{align-content:start}#list .thumb{aspect-ratio:16/10;max-height:150px}#list .card>a.btn,#list .card>button{display:block;width:100%;text-align:center;font:inherit;font-weight:600;padding:10px 14px;border-radius:8px;line-height:1.4;box-sizing:border-box}#list .card>button.alt{background:#fff;color:#111;border:1px solid #ccc}</style>`)})();
+;(()=>{document.head.insertAdjacentHTML('beforeend','<style>#bar{justify-content:flex-start!important;gap:14px}#bar #out{margin-left:auto}</style>')})();
