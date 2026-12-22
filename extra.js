@@ -181,7 +181,7 @@ const s0=select;select=o=>{clearMulti();s0(o)};window.MULTI=multi;
 const delSel=()=>{snap();const ids=[...multi];clearMulti();S.items=S.items.filter(o=>!ids.includes(o.id));ids.forEach(id=>{els.get(id)?.remove();els.delete(id)});drawSpots();paint()};
 btn('Duplicate','Duplicate selection',()=>{snap();const c=[...multi].map(id=>{const o=JSON.parse(JSON.stringify(item(id)));o.id=uid();o.x+=30;o.y+=30;return o});multi.clear();c.forEach(o=>{S.items.push(o);make(o);multi.add(o.id)});paintMulti();drawSpots();paint()},bar);
 btn('Delete','Delete selection',delSel,bar);btn('Done','Clear selection',clearMulti,bar);
-let on=false,mq=null,gd=null,timer=0,tx=0,ty=0;
+let on=false,mq=null,gd=null,timer=0,tx=0,ty=0;window.GD=()=>gd;
 const sb=btn('<svg class="ico" viewBox="0 0 24 24" style="stroke-dasharray:3 2.500"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Select','Select several: drag a box. Or hold Ctrl and drag.',()=>{on=!on;sb.classList.toggle('on',on);document.body.classList.toggle('marq',on);if(on)setTool(null)},tools);sb.id='selbtn';
 const upd=(x,y)=>{const l=Math.min(mq.x,x),t=Math.min(mq.y,y),w=Math.abs(x-mq.x),h=Math.abs(y-mq.y);Object.assign(box.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'});
  const a=toWorld(l,t),b=toWorld(l+w,t+h);multi.clear();S.items.forEach(o=>{if(o.x<b.x&&o.x+o.w>a.x&&o.y<b.y&&o.y+o.h>a.y)multi.add(o.id)});paintMulti()};
@@ -267,3 +267,48 @@ const draw=()=>{raf=0;dropMenu();document.querySelectorAll('.frame').forEach(f=>
  S.spots.forEach(s=>group(s.id,s.name,s));group(null,'Unsorted',null);rail.hidden=!any};
 drawSpots=()=>{if(!raf)raf=requestAnimationFrame(draw)};drawSpots();
 })();
+;(()=>{
+document.head.insertAdjacentHTML('beforeend',`<style>
+:root{--edge:#111}html.dark{--edge:#eee}
+.bar,#map,#grid,#lists div,.mn{border:1.5px solid var(--edge)!important}#map{border-radius:6px}
+#rail{pointer-events:none;display:grid!important;width:34px;border:1.5px solid transparent!important;transition:width .32s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s,box-shadow .25s;transition-delay:.12s}
+#rail .lines,#rail .rl{grid-area:1/1;transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}
+#rail .lines{pointer-events:auto;align-self:center;justify-self:end;padding:8px 4px;display:block!important}#rail .lines .l{background:var(--edge)!important;opacity:.85}
+#rail .rl{display:block!important;width:262px;opacity:0;transform:translateX(14px);pointer-events:none}
+#rail:hover,#rail.open,#rail:focus-within{width:284px;background:var(--panel);border-color:var(--edge)!important;transition-delay:0s}
+#rail:hover .lines,#rail.open .lines,#rail:focus-within .lines{opacity:0;pointer-events:none}
+#rail:hover .rl,#rail.open .rl,#rail:focus-within .rl{opacity:1;transform:none;pointer-events:auto;transition-delay:.06s}
+#rail.open{pointer-events:auto}
+#guides{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:25}</style>`);
+const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.id='guides';world.insertBefore(g,ghost);
+let snapOn=true;try{snapOn=localStorage.getItem('sen-snap')!='0'}catch(e){}
+const sn=btn('<svg class="ico" viewBox="0 0 24 24"><path d="M4 4v10a8 8 0 0016 0V4h-5v10a3 3 0 01-6 0V4z"/></svg>Snap','Snap and align guides (hold Alt to skip)',()=>{snapOn=!snapOn;sn.classList.toggle('on',snapOn);try{localStorage.setItem('sen-snap',snapOn?1:0)}catch(e){}},$('#tools'));
+sn.classList.toggle('on',snapOn);$('#selbtn').after(sn);
+const COL='#f2336b',clear=()=>g.replaceChildren();
+const el=(t,a,p=g)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:COL,'stroke-width':1.5,'vector-effect':'non-scaling-stroke'});
+const label=(x,y,gap)=>{const f=1/cam.z,t=Math.round(gap)+' px',w=(t.length*7.5+12)*f,h=20*f;el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:5*f,fill:COL});const e=el('text',{x,y:y+4.5*f,'text-anchor':'middle','font-size':12*f,fill:'#fff','font-family':'sans-serif','font-weight':600});e.textContent=t};
+view.addEventListener('pointermove',v=>{if(!(v.buttons&1))return;const gd=window.GD?.();let items=gd?gd.l.map(i=>i.q):(drag&&drag.mode=='move'&&drag.moved&&drag.o?[drag.o]:null);
+ if(!items||!items.length){clear();return}
+ const ids=new Set(items.map(o=>o.id)),others=S.items.filter(o=>!ids.has(o.id)),bb=()=>({x:Math.min(...items.map(o=>o.x)),y:Math.min(...items.map(o=>o.y)),r:Math.max(...items.map(o=>o.x+o.w)),b:Math.max(...items.map(o=>o.y+o.h))});
+ let m=bb();
+ if(snapOn&&!v.altKey){let bx=7/cam.z,by=bx,sx=0,sy=0;
+  others.forEach(o=>{for(const a of[m.x,(m.x+m.r)/2,m.r])for(const b of[o.x,o.x+o.w/2,o.x+o.w])if(Math.abs(b-a)<=bx){bx=Math.abs(b-a);sx=b-a}
+   for(const a of[m.y,(m.y+m.b)/2,m.b])for(const b of[o.y,o.y+o.h/2,o.y+o.h])if(Math.abs(b-a)<=by){by=Math.abs(b-a);sy=b-a}});
+  if(sx||sy){items.forEach(o=>{o.x+=sx;o.y+=sy;place(o)});m=bb();drawMap()}}
+ clear();const e=.6/cam.z,mx=[m.x,(m.x+m.r)/2,m.r],my=[m.y,(m.y+m.b)/2,m.b];
+ others.forEach(o=>{const ox=[o.x,o.x+o.w/2,o.x+o.w],oy=[o.y,o.y+o.h/2,o.y+o.h];
+  mx.forEach(a=>{if(ox.some(b=>Math.abs(a-b)<e))line(a,Math.min(m.y,o.y)-8,a,Math.max(m.b,o.y+o.h)+8)});
+  my.forEach(a=>{if(oy.some(b=>Math.abs(a-b)<e))line(Math.min(m.x,o.x)-8,a,Math.max(m.r,o.x+o.w)+8,a)})});
+ const near=(list,key)=>list.reduce((a,b)=>!a||b.gap<a.gap?b:a,null);
+ const H=others.filter(o=>o.y<m.b&&o.y+o.h>m.y),V=others.filter(o=>o.x<m.r&&o.x+o.w>m.x);
+ const L=near(H.filter(o=>o.x+o.w<=m.x+.5).map(o=>({o,gap:m.x-o.x-o.w})),0),R=near(H.filter(o=>o.x>=m.r-.5).map(o=>({o,gap:o.x-m.r})),0),
+  T=near(V.filter(o=>o.y+o.h<=m.y+.5).map(o=>({o,gap:m.y-o.y-o.h})),0),B=near(V.filter(o=>o.y>=m.b-.5).map(o=>({o,gap:o.y-m.b})),0);
+ const hy=o=>(Math.max(m.y,o.y)+Math.min(m.b,o.y+o.h))/2,vx=o=>(Math.max(m.x,o.x)+Math.min(m.r,o.x+o.w))/2;
+ if(L&&L.gap>.5){const y=hy(L.o);line(L.o.x+L.o.w,y,m.x,y);label((L.o.x+L.o.w+m.x)/2,y,L.gap)}
+ if(R&&R.gap>.5){const y=hy(R.o);line(m.r,y,R.o.x,y);label((m.r+R.o.x)/2,y,R.gap)}
+ if(T&&T.gap>.5){const x=vx(T.o);line(x,T.o.y+T.o.h,x,m.y);label(x,(T.o.y+T.o.h+m.y)/2,T.gap)}
+ if(B&&B.gap>.5){const x=vx(B.o);line(x,m.b,x,B.o.y);label(x,(m.b+B.o.y)/2,B.gap)}});
+['pointerup','pointercancel'].forEach(t=>view.addEventListener(t,clear,true));
+})();
+;document.head.insertAdjacentHTML('beforeend','<style>#rail[hidden]{display:none!important}</style>');
