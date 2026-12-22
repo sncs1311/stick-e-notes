@@ -52,13 +52,13 @@ q('Highlight').onclick=()=>{cmd('hiliteColor',lit()?'transparent':'#fff200');sta
 q('Red text').onclick=()=>{cmd('foreColor',red()?'#14211f':'#c4150f');state()};
 document.addEventListener('selectionchange',state);fmt.addEventListener('click',state);
 
-const steps=[['#tools [data-add=note]','Add a note: pick it, then click the canvas. A red preview means it overlaps.'],['#colors','Choose a color for notes and shapes.'],['#tools details','Shapes and arrows. Drag the round handles to bend or rotate.'],[null,'Click a note to open and edit it. Dark text buttons are on.'],['#tools [title^="View"]','View mode moves around without shifting anything. Edit mode changes things.'],['#zoom','Zoom, or jump back to the centre.'],['#side','Save travel points, and click the minimap to move.']];
+const steps=[['#tools [data-add=note]','Add a note: pick it, then click the canvas. A red preview means it overlaps another note.'],['#colors','Pick a color. With several items selected, it recolors them all.'],['#tools details','Shapes and arrows. Drag the round handles to bend, resize or rotate.'],[null,'Click a note once to select it, and again to open and edit it. Dark text buttons are switched on.'],['#selbtn','Select: drag a box around items, or hold Ctrl and drag. On touch, press and hold then drag. Move, recolor or delete them together.'],['#tools [title^="Snap"]','Snap shows pink guides and pixel gaps as you drag. Hold Alt to skip snapping.'],['#tools [title^="View"]','View mode moves around without shifting anything. Edit mode changes things.'],['#bg','Tint the canvas background with the color wheel.'],['#tools [title="Dark mode"],#tools [title="Light mode"]','Switch between dark and light canvas.'],['#oltab','Hover these lines to open your outline. Click a title to jump to that note, or use the ⋯ menu to move it between travel points.'],['#zoom','Zoom in and out, or jump back to the centre.'],['#side','Save travel points here. They claim the notes inside the view. Click the minimap to move around.']];
 let n=0,card;
-function tour(){document.querySelector('.lit')?.classList.remove('lit');card?.remove();if(n>=steps.length){try{localStorage.setItem('sen-tour',1)}catch(e){}return}
+function tour(){document.querySelector('.lit')?.classList.remove('lit');card?.remove();if(n>=steps.length){try{localStorage.setItem('sen-tour2',1)}catch(e){}return}
  const[s,t]=steps[n];s&&$(s)?.classList.add('lit');card=document.createElement('section');card.id='tour';card.innerHTML=`<small>${n+1} of ${steps.length}</small><p>${t}</p><div></div>`;document.body.append(card);
  btn('Skip','Skip tutorial',()=>{n=steps.length;tour()},card.lastChild);btn(n==steps.length-1?'Done':'Next','Next',()=>{n++;tour()},card.lastChild)}
 btn('?','Help',()=>{mode(false);n=0;tour()},tools);
-if(!localStorage.getItem('sen-tour'))tour();
+if(!localStorage.getItem('sen-tour2'))tour();
 })();
 ;(()=>{
 const css=document.createElement('style');css.textContent=`
@@ -97,7 +97,7 @@ const bg=btn('<span class="sw" style="display:block;background:conic-gradient(re
  w.onclick=v=>{const r=w.getBoundingClientRect(),x=v.clientX-r.left-75,y=v.clientY-r.top-75,s=Math.min(1,Math.hypot(x,y)/75),h=(Math.atan2(y,x)*180/Math.PI+450)%360;snap();S.bg=`hsl(${h|0} ${s*70|0}% ${96-s*12|0}%)`;paint()}},tools);bg.id='bg';
 
 const near=()=>{const c=$('#tour');if(!c)return;const t=document.querySelector('.lit');let x=(innerWidth-c.offsetWidth)/2,y=(innerHeight-c.offsetHeight)/2;
- if(t){const r=t.getBoundingClientRect();x=r.left+r.width/2-c.offsetWidth/2;y=r.bottom+12;if(y+c.offsetHeight>innerHeight)y=r.top-c.offsetHeight-12;if(y<8){y=innerHeight-c.offsetHeight-8;x=r.left-c.offsetWidth-12}}
+ if(t&&t.offsetWidth){const r=t.getBoundingClientRect();x=r.left+r.width/2-c.offsetWidth/2;y=r.bottom+12;if(y+c.offsetHeight>innerHeight)y=r.top-c.offsetHeight-12;if(y<8){y=innerHeight-c.offsetHeight-8;x=r.left-c.offsetWidth-12}}
  c.style.left=Math.max(8,Math.min(x,innerWidth-c.offsetWidth-8))+'px';c.style.top=Math.max(8,y)+'px'};
 new MutationObserver(near).observe(document.body,{childList:true});near();addEventListener('resize',near);
 addEventListener('DOMContentLoaded',()=>setTimeout(paint,600));
@@ -284,7 +284,7 @@ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.id=
 let snapOn=true;try{snapOn=localStorage.getItem('sen-snap')!='0'}catch(e){}
 const sn=btn('<svg class="ico" viewBox="0 0 24 24"><path d="M4 4v10a8 8 0 0016 0V4h-5v10a3 3 0 01-6 0V4z"/></svg>Snap','Snap and align guides (hold Alt to skip)',()=>{snapOn=!snapOn;sn.classList.toggle('on',snapOn);try{localStorage.setItem('sen-snap',snapOn?1:0)}catch(e){}},$('#tools'));
 sn.classList.toggle('on',snapOn);$('#selbtn').after(sn);
-const COL='#3366f2',clear=()=>g.replaceChildren();
+const COL='#3379f2',clear=()=>g.replaceChildren();
 const el=(t,a,p=g)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
 const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:COL,'stroke-width':1.5,'vector-effect':'non-scaling-stroke'});
 const label=(x,y,gap)=>{const f=1/cam.z,t=Math.round(gap)+' px',w=(t.length*7.5+12)*f,h=20*f;el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:5*f,fill:COL});const e=el('text',{x,y:y+4.5*f,'text-anchor':'middle','font-size':12*f,fill:'#fff','font-family':'sans-serif','font-weight':600});e.textContent=t};

@@ -1,7 +1,7 @@
 (()=>{
 const el=(h,p)=>{p.insertAdjacentHTML('beforeend',h);return p.lastElementChild};
 const sec=el('<section style="padding-top:0"></section>',document.querySelector('#landing #more'));
-sec.innerHTML='<h2>Everything inside</h2><div class="grid">'+[['Canvas','Endless pan, 10% to 400% zoom, minimap, back to centre.'],['Notes','Seven colors, seven fonts, sizes, highlight, lists, alignment.'],['Shapes','Over 20 shapes, plus straight, curved and elbow arrows.'],['Travel points','Name a spot and glide back to it.'],['View and edit modes','Explore on touchscreens without moving anything.'],['Safety net','Undo, redo and automatic saving.'],['Accounts','Email, Google or GitHub sign-in.'],['Specs','Runs in the browser. Plain HTML and JavaScript, Supabase storage, hosted on Vercel.']].map(([a,b])=>`<div class="card"><b>${a}</b><p>${b}</p></div>`).join('')+'</div>';
+sec.innerHTML='<h2>What it can do</h2><div class="grid">'+[['Endless canvas','Pan and zoom with no edges, and a minimap so you never get lost.'],['Notes you can shape','Colors, fonts, sizes, highlights, lists and checkboxes. Click once to select, again to open.'],['Shapes and arrows','Boxes, stars and bendable arrows to connect your ideas.'],['Travel points and outline','Save places on the canvas. A hover sidebar lists every note by title, sorted by place.'],['Tidy by design','Snap guides show the pixel gaps. Select many notes to move or recolor them together.'],['Yours to keep','Dark mode, export and open files, and boards saved to your account.']].map(([a,b])=>`<div class="card"><b>${a}</b><p>${b}</p></div>`).join('')+'</div>';
 })();
 ;(()=>{
 const css=document.createElement('style');css.textContent=`
