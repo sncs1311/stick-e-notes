@@ -284,7 +284,7 @@ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.id=
 let snapOn=true;try{snapOn=localStorage.getItem('sen-snap')!='0'}catch(e){}
 const sn=btn('<svg class="ico" viewBox="0 0 24 24"><path d="M4 4v10a8 8 0 0016 0V4h-5v10a3 3 0 01-6 0V4z"/></svg>Snap','Snap and align guides (hold Alt to skip)',()=>{snapOn=!snapOn;sn.classList.toggle('on',snapOn);try{localStorage.setItem('sen-snap',snapOn?1:0)}catch(e){}},$('#tools'));
 sn.classList.toggle('on',snapOn);$('#selbtn').after(sn);
-const COL='#3363f2',clear=()=>g.replaceChildren();
+const COL='#336cf2',clear=()=>g.replaceChildren();
 const el=(t,a,p=g)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
 const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:COL,'stroke-width':1.5,'vector-effect':'non-scaling-stroke'});
 const label=(x,y,gap)=>{const f=1/cam.z,t=Math.round(gap)+' px',w=(t.length*7.5+12)*f,h=20*f;el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:5*f,fill:COL});const e=el('text',{x,y:y+4.5*f,'text-anchor':'middle','font-size':12*f,fill:'#fff','font-family':'sans-serif','font-weight':600});e.textContent=t};
@@ -615,3 +615,38 @@ html.glass .bar select,html.glass .bar input[type=text]{background:rgba(255,255,
 html.glass .bar input[type=text]{border-radius:999px;padding-left:14px}
 html.glass .sep{background:rgba(0,0,0,.2)}html.glass.dark .sep{background:rgba(255,255,255,.22)}
 html.glass #map{border-radius:16px;border:1px solid var(--g-bd)!important}</style>`);
+;(()=>{
+/* Liquid Glass (Apple's "Regular" variant): lensing, specular rim, interactive press, materialise */
+const SEL=['#tools','#fmt','#zoom','#side','#grp','#pres','#srch','#olpanel'],NS='http://www.w3.org/2000/svg';
+const lensOK=/Chrom/.test(navigator.userAgent)&&!/Edg\/|OPR\//.test(navigator.userAgent)||/Edg\//.test(navigator.userAgent);
+if(lensOK&&CSS.supports('backdrop-filter','url(#a)'))document.documentElement.classList.add('lens');
+document.head.insertAdjacentHTML('beforeend',`<style>
+@property --ang{syntax:'<angle>';inherits:false;initial-value:315deg}
+html.glass{--g-bg1:rgba(255,255,255,.5);--g-bg2:rgba(255,255,255,.16)}html.glass.dark{--g-bg1:rgba(74,78,90,.46);--g-bg2:rgba(26,28,34,.26)}
+html.glass.lens :is(#tools,#fmt,#zoom,#side,#grp,#pres,#srch,#olpanel){-webkit-backdrop-filter:var(--lens,blur(16px)) saturate(1.9) brightness(1.07);backdrop-filter:var(--lens,blur(16px)) saturate(1.9) brightness(1.07)}
+html.glass :is(#tools,#fmt,#zoom,#side,#grp,#pres,#srch)::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--ang),rgba(255,255,255,.98),rgba(255,255,255,.04) 24%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.04) 74%,rgba(255,255,255,.98));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);transition:--ang .35s ease-out}
+html.glass.dark :is(#tools,#fmt,#zoom,#side,#grp,#pres,#srch)::after{opacity:.7}
+html.glass .bar button{position:relative;transition:transform .55s cubic-bezier(.34,1.7,.5,1),background .2s,box-shadow .2s;overflow:hidden}
+html.glass .bar button:active{transform:scale(.9);transition:transform .08s ease-out,background .2s}
+html.glass .bar button::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.75),rgba(255,255,255,0) 62%);opacity:0;transition:opacity .6s}
+html.glass .bar button:active::after{opacity:1;transition:opacity .04s}
+html.glass .bar button.sw,html.glass .bar #pensw{overflow:visible}
+@keyframes lgIn{from{opacity:0;scale:.9;filter:blur(10px)}to{opacity:1;scale:1;filter:blur(0)}}
+html.glass :is(#fmt,#grp,#srch,#pres){animation:lgIn .46s cubic-bezier(.2,.9,.25,1.12) both}
+html.glass #olpanel{transform:translateX(18px) scale(.94);transform-origin:right top;transition:opacity .3s,transform .55s cubic-bezier(.2,.9,.25,1.12),visibility 0s .55s}html.glass #olpanel.on{transform:none;transition-delay:0s}
+html.glass .bar select{transition:background .2s}</style>`);
+const defs=document.createElementNS(NS,'svg');defs.setAttribute('width','0');defs.setAttribute('height','0');defs.style.cssText='position:fixed;left:0;top:0;pointer-events:none';document.body.append(defs);
+const mapOf=(W,H,r,B)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),img=x.createImageData(W,H),hx=W/2,hy=H/2,sdf=(px,py)=>{const qx=Math.abs(px-hx)-(hx-r),qy=Math.abs(py-hy)-(hy-r);return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r};
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,d=-sdf(X+.5,y+.5);let R=128,G=128;if(d>=0&&d<B){const m=Math.pow(1-d/B,2.4),gx=sdf(X+1.5,y+.5)-sdf(X-.5,y+.5),gy=sdf(X+.5,y+1.5)-sdf(X+.5,y-.5),n=Math.hypot(gx,gy)||1;R=128-127*m*gx/n;G=128-127*m*gy/n}img.data[i]=R;img.data[i+1]=G;img.data[i+2]=128;img.data[i+3]=255}
+ x.putImageData(img,0,0);return c.toDataURL()};
+const lights=[];let n=0;
+const lens=el=>{const id='lg'+n++,f=document.createElementNS(NS,'filter');f.id=id;f.setAttribute('color-interpolation-filters','sRGB');f.setAttribute('x','0');f.setAttribute('y','0');f.setAttribute('width','100%');f.setAttribute('height','100%');
+ f.innerHTML='<feImage result="m" preserveAspectRatio="none"/><feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b"/><feDisplacementMap in="b" in2="m" scale="46" xChannelSelector="R" yChannelSelector="G"/>';defs.append(f);
+ const upd=()=>{const W=Math.round(el.offsetWidth),H=Math.round(el.offsetHeight);if(W<24||H<24||(el._w==W&&el._h==H))return;el._w=W;el._h=H;const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||22,W/2,H/2),im=f.firstChild;
+  im.setAttribute('href',mapOf(W,H,r,Math.min(26,Math.min(W,H)/2-1)));im.setAttribute('x','0');im.setAttribute('y','0');im.setAttribute('width',W);im.setAttribute('height',H);el.style.setProperty('--lens',`url(#${id})`)};
+ new ResizeObserver(upd).observe(el);upd()};
+SEL.forEach(s=>{const el=document.querySelector(s);if(!el)return;lights.push(el);if(document.documentElement.classList.contains('lens'))lens(el)});
+let raf=0,px=0,py=0;
+addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;for(const el of lights){const r=el.getBoundingClientRect();if(!r.width)continue;let a=Math.atan2(py-(r.top+r.height/2),px-(r.left+r.width/2))*180/Math.PI+90;const p=el._a??a;a=p+(((a-p+540)%360)-180);el._a=a;el.style.setProperty('--ang',a.toFixed(0)+'deg')}})},{passive:true});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.bar button,#olpanel button');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--px',(e.clientX-r.left)+'px');b.style.setProperty('--py',(e.clientY-r.top)+'px')},true);
+})();
