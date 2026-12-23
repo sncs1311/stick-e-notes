@@ -284,7 +284,7 @@ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.id=
 let snapOn=true;try{snapOn=localStorage.getItem('sen-snap')!='0'}catch(e){}
 const sn=btn('<svg class="ico" viewBox="0 0 24 24"><path d="M4 4v10a8 8 0 0016 0V4h-5v10a3 3 0 01-6 0V4z"/></svg>Snap','Snap and align guides (hold Alt to skip)',()=>{snapOn=!snapOn;sn.classList.toggle('on',snapOn);try{localStorage.setItem('sen-snap',snapOn?1:0)}catch(e){}},$('#tools'));
 sn.classList.toggle('on',snapOn);$('#selbtn').after(sn);
-const COL='#335cf2',clear=()=>g.replaceChildren();
+const COL='#3383f2',clear=()=>g.replaceChildren();
 const el=(t,a,p=g)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
 const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:COL,'stroke-width':1.5,'vector-effect':'non-scaling-stroke'});
 const label=(x,y,gap)=>{const f=1/cam.z,t=Math.round(gap)+' px',w=(t.length*7.5+12)*f,h=20*f;el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:5*f,fill:COL});const e=el('text',{x,y:y+4.5*f,'text-anchor':'middle','font-size':12*f,fill:'#fff','font-family':'sans-serif','font-weight':600});e.textContent=t};
@@ -665,3 +665,30 @@ html.glass #olpanel{border-radius:26px!important}.rl button{border-radius:12px}.
 html.glass .bar{border-radius:26px!important}html.glass #zoom,html.glass #pres{border-radius:999px!important}
 #ghost{border-radius:14px}.sep{border-radius:2px}#mbox{border-radius:10px}input,select,textarea{border-radius:10px}
 </style>`);
+;(()=>{
+document.head.insertAdjacentHTML('beforeend',`<style>
+html.glass.lens :is(#olpanel,#srch){-webkit-backdrop-filter:blur(24px) saturate(1.8)!important;backdrop-filter:blur(24px) saturate(1.8)!important}
+/* sidebar: inner scroller with soft top and bottom edges */
+#olpanel{overflow:hidden!important;padding:0!important;max-height:none!important}
+#olscroll{overflow-y:auto;overscroll-behavior:contain;max-height:max(200px,calc(86vh - 360px));padding:20px 10px;scrollbar-width:thin;scrollbar-color:rgba(127,127,127,.4) transparent;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30px,#000 calc(100% - 30px),transparent 100%)}
+#olscroll::-webkit-scrollbar{width:6px}#olscroll::-webkit-scrollbar-thumb{background:rgba(127,127,127,.4);border-radius:6px}#olscroll::-webkit-scrollbar-button{display:none}
+#olscroll .gh,#olscroll .nr{transition:filter .15s,opacity .15s}
+.gh{display:grid!important;grid-template-columns:30px 1fr 30px;align-items:center;margin-top:12px}.gh:first-child{margin-top:0}
+.nr{display:grid!important;grid-template-columns:1fr 30px 30px;align-items:start;padding-left:14px!important}
+.nr .tt{padding:6px 8px!important}.nr .act,.gh>button:first-child,.gh .act{width:30px;height:30px;min-width:0;padding:0!important;display:flex!important;align-items:center;justify-content:center;border-radius:50%}
+/* minimap panel */
+#side{padding:14px!important;gap:10px!important;width:264px!important}
+#side #map{width:100%!important;height:auto!important;aspect-ratio:408/260;border-radius:18px;background:#ececf0;margin:2px 0 0;display:block}.dark #side #map{background:#8a8a90}
+#side input[type=text]{height:42px;border-radius:999px;padding:0 16px;font-size:14px;width:100%}#side .opt{padding:2px 8px;font-size:13px}
+#side #save{width:100%;height:44px;justify-content:center!important;text-align:center!important;padding:0!important;background:var(--edge);color:var(--panel);font-weight:600;border-radius:999px}#side #save:hover{filter:brightness(1.15)}
+/* search */
+#srch{width:min(560px,92vw)!important;padding:8px!important;gap:6px!important}
+#srch input{border:0!important;outline:0;background-color:rgba(127,127,127,.14)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M16.5 16.5L21 21'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:16px 50%;background-size:18px;height:46px;padding:0 18px 0 46px!important;border-radius:999px!important;font-size:16px;transition:box-shadow .2s}
+#srch input:focus{box-shadow:0 0 0 3px rgba(37,99,235,.35)}#srch .res{padding:0 2px 2px}#srch .res button{border-radius:16px!important;padding:10px 14px!important}#srch .res button small{opacity:.65;display:block;margin-top:2px}
+</style>`);
+const panel=$('#olpanel'),rl=panel.querySelector('.rl'),sc=document.createElement('div');sc.id='olscroll';panel.append(sc);sc.append(rl);
+let raf=0;const fx=()=>{raf=0;const c=sc.getBoundingClientRect();sc.querySelectorAll('.gh,.nr').forEach(e=>{const r=e.getBoundingClientRect(),m=r.top+r.height/2,d=Math.min(m-c.top,c.bottom-m),t=Math.max(0,Math.min(1,1-(d-8)/46));e.style.filter=t>.03?`blur(${(t*5).toFixed(1)}px)`:'';e.style.opacity=t>.03?(1-t*.75).toFixed(2):''})};
+const go=()=>{if(!raf)raf=requestAnimationFrame(fx)};
+sc.addEventListener('scroll',go,{passive:true});new MutationObserver(go).observe(rl,{childList:true,subtree:true});
+new MutationObserver(()=>{setTimeout(go,60);setTimeout(go,420)}).observe(panel,{attributes:true,attributeFilter:['class']});addEventListener('resize',go);go();
+})();
