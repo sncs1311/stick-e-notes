@@ -284,7 +284,7 @@ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.id=
 let snapOn=true;try{snapOn=localStorage.getItem('sen-snap')!='0'}catch(e){}
 const sn=btn('<svg class="ico" viewBox="0 0 24 24"><path d="M4 4v10a8 8 0 0016 0V4h-5v10a3 3 0 01-6 0V4z"/></svg>Snap','Snap and align guides (hold Alt to skip)',()=>{snapOn=!snapOn;sn.classList.toggle('on',snapOn);try{localStorage.setItem('sen-snap',snapOn?1:0)}catch(e){}},$('#tools'));
 sn.classList.toggle('on',snapOn);$('#selbtn').after(sn);
-const COL='#3376f2',clear=()=>g.replaceChildren();
+const COL='#f2336b',clear=()=>g.replaceChildren();
 const el=(t,a,p=g)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
 const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:COL,'stroke-width':1.5,'vector-effect':'non-scaling-stroke'});
 const label=(x,y,gap)=>{const f=1/cam.z,t=Math.round(gap)+' px',w=(t.length*7.5+12)*f,h=20*f;el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:5*f,fill:COL});const e=el('text',{x,y:y+4.5*f,'text-anchor':'middle','font-size':12*f,fill:'#fff','font-family':'sans-serif','font-weight':600});e.textContent=t};
@@ -432,20 +432,33 @@ const build=async()=>{const its=S.items.filter(o=>els.get(o.id));if(!its.length)
   for(const im of c.querySelectorAll('img'))if(/^https?:/.test(im.getAttribute('src')))try{im.src=await toData(im.src)}catch(e){}
   parts.push(new XMLSerializer().serializeToString(c))}
  const cs=getComputedStyle(document.documentElement),vars=['--panel','--ink','--accent','--mat','--edge'].map(k=>k+':'+cs.getPropertyValue(k)).join(';'),css=(await fontCss())+pageCss();
- return{W,H,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style><![CDATA[${css}]]></style><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${getComputedStyle(view).backgroundColor};${vars}">${parts.join('')}</div></foreignObject></svg>`}};
-const raster=async b=>{const k=Math.min(2,6000/Math.max(b.W,b.H)),im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(b.svg);await new Promise((r,j)=>{im.onload=r;im.onerror=()=>j(new Error('Could not draw the canvas.'))});const c=document.createElement('canvas');c.width=Math.round(b.W*k);c.height=Math.round(b.H*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
+ const bg=getComputedStyle(view).backgroundColor,inner=parts.join('');return{W,H,css,vars,bg,inner,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style><![CDATA[${css}]]></style><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${getComputedStyle(view).backgroundColor};${vars}">${parts.join('')}</div></foreignObject></svg>`}};
 const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)};
-const script=u=>new Promise((r,j)=>{if(window.jspdf)return r();const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>j(new Error('Could not load the PDF tool.'));document.head.append(s)});
-const run=async kind=>{ex.open=false;sum.textContent='Exporting…';try{
- if(kind=='json')dl(new Blob([JSON.stringify({app:'stick-e-notes',v:1,name:'canvas',data:{S,cam}})],{type:'application/json'}),'stick-e-notes.json');
- else{const b=await build();if(kind=='svg')dl(new Blob([b.svg],{type:'image/svg+xml'}),'stick-e-notes.svg');
-  else{const c=await raster(b);if(kind=='png')dl(await new Promise(r=>c.toBlob(r,'image/png')),'stick-e-notes.png');
-   else{await script('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');const pdf=new window.jspdf.jsPDF({orientation:b.W>b.H?'l':'p',unit:'px',format:[b.W,b.H],hotfixes:['px_scaling']});pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,b.W,b.H);pdf.save('stick-e-notes.pdf')}}}
- }catch(e){alert(e.message||'Export failed.')}finally{sum.textContent='Export ▾'}};
-[['PNG image','png'],['PDF document','pdf'],['SVG (opens in browsers)','svg'],['Canvas file (.json)','json']].forEach(([l,k])=>btn(l,l,()=>run(k),sum.nextSibling));
+const run=async kind=>{ex.open=false;let w=null;if(kind=='pdf'){w=window.open('about:blank','_blank');if(!w){alert('Please allow pop-ups for this site to export a PDF.');return}w.document.write('<p style="font:16px sans-serif;padding:20px">Preparing your PDF…</p>')}
+ sum.textContent='Exporting…';try{
+  if(kind=='json')dl(new Blob([JSON.stringify({app:'stick-e-notes',v:1,name:'canvas',data:{S,cam}})],{type:'application/json'}),'stick-e-notes.json');
+  else{const b=await build();if(kind=='svg')dl(new Blob([b.svg],{type:'image/svg+xml'}),'stick-e-notes.svg');
+   else{const k=Math.min(1,14000/Math.max(b.W,b.H));w.document.open();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Stick-e-notes</title><style>${b.css}</style><style>@page{size:${Math.round(b.W*k)}px ${Math.round(b.H*k)}px;margin:0}html,body{margin:0;height:auto!important;overflow:visible!important;background:${b.bg}}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><div style="zoom:${k};position:relative;width:${b.W}px;height:${b.H}px;overflow:hidden;background:${b.bg};${b.vars}">${b.inner}</div></body></html>`);w.document.close();await w.document.fonts?.ready;setTimeout(()=>w.print(),500)}}
+ }catch(e){w?.close();alert(e.message||'Export failed.')}finally{sum.textContent='Export ▾'}};
+[['Vector SVG: sharp at any zoom','svg'],['Vector PDF: choose Save as PDF','pdf'],['Canvas file (.json)','json']].forEach(([l,k])=>btn(l,l,()=>run(k),sum.nextSibling));
 
 /* image storage */
 const busy=new Set();
 function up(o){if(o.type!='image'||!o.src?.startsWith('data:')||busy.has(o.id)||!window.store?.upload)return;busy.add(o.id);store.upload(o.src).then(u=>{if(u&&u!=o.src){o.src=u;const i=els.get(o.id)?.querySelector('img');if(i)i.src=u;save()}}).catch(()=>{}).finally(()=>busy.delete(o.id))}
 const dr=drop;drop=p=>{dr(p);const o=S.items[S.items.length-1];if(o)up(o)};
+})();
+;(()=>{
+const tools=$('#tools'),old=$('#penclr');
+document.head.insertAdjacentHTML('beforeend',`<style>.sep{width:1px;align-self:stretch;margin:4px 6px;background:var(--edge);opacity:.35}#penclr{display:none!important}#penwrap{position:relative;display:inline-flex}#pensw{width:36px;padding:0}#pensw i{display:block;width:20px;height:20px;border-radius:50%;border:2px solid var(--edge);background:var(--pc,#2563eb)}#penpal{position:absolute;top:42px;left:0;display:grid;grid-template-columns:repeat(5,28px);gap:8px;padding:10px;background:var(--panel);border:1.5px solid var(--edge);border-radius:12px;z-index:30}#penpal[hidden]{display:none}#penpal button{width:28px;height:28px;min-width:0;padding:0;border-radius:50%;border:2px solid var(--edge)}#penpal button.on{outline:2px solid var(--edge);outline-offset:2px}.viewing #penwrap{display:none!important}</style>`);
+const wrap=document.createElement('span');wrap.id='penwrap';const sw=btn('<i></i>','Pen color',()=>pal.hidden=!pal.hidden,wrap);sw.id='pensw';
+const pal=document.createElement('div');pal.id='penpal';pal.hidden=true;wrap.append(pal);
+const set=c=>{old.value=c;old.dispatchEvent(new Event('input'));wrap.style.setProperty('--pc',c);pal.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c==c));sw.firstChild.style.setProperty('--pc',c);sw.firstChild.style.background=c};
+['#111111','#2563eb','#dc2626','#16a34a','#f59e0b','#9333ea','#ec4899','#ffffff','#6b7280'].forEach(c=>{const b=btn('',c,()=>{set(c);pal.hidden=true},pal);b.dataset.c=c;b.style.background=c});
+const more=btn('+','Custom color',()=>{old.style.cssText='display:block!important;position:absolute;opacity:0;width:1px;height:1px';old.click()},pal);
+old.addEventListener('change',()=>{old.style.cssText='';set(old.value);pal.hidden=true});
+document.addEventListener('pointerdown',v=>{if(!wrap.contains(v.target))pal.hidden=true},true);
+set('#2563eb');
+const g=(...s)=>s.map(x=>typeof x=='string'?tools.querySelector(x):x).filter(Boolean),sep=()=>{const e=document.createElement('span');e.className='sep';return e};
+const groups=[g('#back'),g('[data-add=note]','#colors','tools>details'.replace('tools>','#tools>'),'#imgBtn','#penbtn',wrap),g('[title^="View"]','[title="Edit mode"]','#selbtn','[title^="Snap"]'),g('#undo','[title="Redo"]'),g('#schbtn','[title^="Present"]','#expd'),g('#bg','[title="Dark mode"],[title="Light mode"]'),g('[title="Help"]')];
+groups.forEach((gr,i)=>{if(i)tools.append(sep());gr.forEach(e=>tools.append(e))});
 })();
