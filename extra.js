@@ -284,7 +284,7 @@ const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.id=
 let snapOn=true;try{snapOn=localStorage.getItem('sen-snap')!='0'}catch(e){}
 const sn=btn('<svg class="ico" viewBox="0 0 24 24"><path d="M4 4v10a8 8 0 0016 0V4h-5v10a3 3 0 01-6 0V4z"/></svg>Snap','Snap and align guides (hold Alt to skip)',()=>{snapOn=!snapOn;sn.classList.toggle('on',snapOn);try{localStorage.setItem('sen-snap',snapOn?1:0)}catch(e){}},$('#tools'));
 sn.classList.toggle('on',snapOn);$('#selbtn').after(sn);
-const COL='#336cf2',clear=()=>g.replaceChildren();
+const COL='#335cf2',clear=()=>g.replaceChildren();
 const el=(t,a,p=g)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
 const line=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:COL,'stroke-width':1.5,'vector-effect':'non-scaling-stroke'});
 const label=(x,y,gap)=>{const f=1/cam.z,t=Math.round(gap)+' px',w=(t.length*7.5+12)*f,h=20*f;el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:5*f,fill:COL});const e=el('text',{x,y:y+4.5*f,'text-anchor':'middle','font-size':12*f,fill:'#fff','font-family':'sans-serif','font-weight':600});e.textContent=t};
@@ -637,16 +637,31 @@ html.glass #olpanel{transform:translateX(18px) scale(.94);transform-origin:right
 html.glass .bar select{transition:background .2s}</style>`);
 const defs=document.createElementNS(NS,'svg');defs.setAttribute('width','0');defs.setAttribute('height','0');defs.style.cssText='position:fixed;left:0;top:0;pointer-events:none';document.body.append(defs);
 const mapOf=(W,H,r,B)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),img=x.createImageData(W,H),hx=W/2,hy=H/2,sdf=(px,py)=>{const qx=Math.abs(px-hx)-(hx-r),qy=Math.abs(py-hy)-(hy-r);return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r};
- for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,d=-sdf(X+.5,y+.5);let R=128,G=128;if(d>=0&&d<B){const m=Math.pow(1-d/B,2.4),gx=sdf(X+1.5,y+.5)-sdf(X-.5,y+.5),gy=sdf(X+.5,y+1.5)-sdf(X+.5,y-.5),n=Math.hypot(gx,gy)||1;R=128-127*m*gx/n;G=128-127*m*gy/n}img.data[i]=R;img.data[i+1]=G;img.data[i+2]=128;img.data[i+3]=255}
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,d=-sdf(X+.5,y+.5);let R=128,G=128;if(d>=0&&d<B){const m=Math.pow(1-d/B,1.6),gx=sdf(X+1.5,y+.5)-sdf(X-.5,y+.5),gy=sdf(X+.5,y+1.5)-sdf(X+.5,y-.5),n=Math.hypot(gx,gy)||1;R=128-127*m*gx/n;G=128-127*m*gy/n}img.data[i]=R;img.data[i+1]=G;img.data[i+2]=128;img.data[i+3]=255}
  x.putImageData(img,0,0);return c.toDataURL()};
 const lights=[];let n=0;
 const lens=el=>{const id='lg'+n++,f=document.createElementNS(NS,'filter');f.id=id;f.setAttribute('color-interpolation-filters','sRGB');f.setAttribute('x','0');f.setAttribute('y','0');f.setAttribute('width','100%');f.setAttribute('height','100%');
- f.innerHTML='<feImage result="m" preserveAspectRatio="none"/><feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b"/><feDisplacementMap in="b" in2="m" scale="46" xChannelSelector="R" yChannelSelector="G"/>';defs.append(f);
+ f.innerHTML='<feImage result="m" preserveAspectRatio="none"/><feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/><feDisplacementMap in="b" in2="m" scale="90" xChannelSelector="R" yChannelSelector="G"/>';defs.append(f);
  const upd=()=>{const W=Math.round(el.offsetWidth),H=Math.round(el.offsetHeight);if(W<24||H<24||(el._w==W&&el._h==H))return;el._w=W;el._h=H;const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||22,W/2,H/2),im=f.firstChild;
-  im.setAttribute('href',mapOf(W,H,r,Math.min(26,Math.min(W,H)/2-1)));im.setAttribute('x','0');im.setAttribute('y','0');im.setAttribute('width',W);im.setAttribute('height',H);el.style.setProperty('--lens',`url(#${id})`)};
+  im.setAttribute('href',mapOf(W,H,r,Math.min(36,Math.min(W,H)/2-1)));im.setAttribute('x','0');im.setAttribute('y','0');im.setAttribute('width',W);im.setAttribute('height',H);el.style.setProperty('--lens',`url(#${id})`)};
  new ResizeObserver(upd).observe(el);upd()};
 SEL.forEach(s=>{const el=document.querySelector(s);if(!el)return;lights.push(el);if(document.documentElement.classList.contains('lens'))lens(el)});
 let raf=0,px=0,py=0;
 addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;for(const el of lights){const r=el.getBoundingClientRect();if(!r.width)continue;let a=Math.atan2(py-(r.top+r.height/2),px-(r.left+r.width/2))*180/Math.PI+90;const p=el._a??a;a=p+(((a-p+540)%360)-180);el._a=a;el.style.setProperty('--ang',a.toFixed(0)+'deg')}})},{passive:true});
 document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.bar button,#olpanel button');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--px',(e.clientX-r.left)+'px');b.style.setProperty('--py',(e.clientY-r.top)+'px')},true);
 })();
+
+;document.head.insertAdjacentHTML('beforeend',`<style>
+html.glass #tour{background:linear-gradient(145deg,var(--g-bg1),var(--g-bg2))!important;-webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9);border:1px solid var(--g-bd)!important;border-radius:26px!important;padding:20px 22px!important;color:var(--ink)!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.26),inset 0 1.5px 1px var(--g-hi),0 18px 50px var(--g-sh)!important;animation:lgIn .5s cubic-bezier(.2,.9,.25,1.12) both}
+#tour p{line-height:1.5;margin:6px 0 4px}#tour button{border-radius:999px!important;padding:8px 18px;border:1px solid var(--g-bd)!important;background:rgba(255,255,255,.3);transition:transform .5s cubic-bezier(.34,1.7,.5,1),background .2s}#tour button:last-child{background:rgba(20,20,22,.88);color:#fff}html.dark #tour button:last-child{background:rgba(255,255,255,.9);color:#111}#tour button:active{transform:scale(.92)}
+.lit{outline:3px solid var(--edge)!important;outline-offset:5px}
+html.glass #pres{border-radius:999px!important;padding:8px 10px}
+html.glass :is(#dgrid,#grid,#penpal,#lists div,#expd div,.mn,#cf){border-radius:24px!important}
+html.glass :is(#dgrid,#grid,#lists div,#expd div,.mn) button{border-radius:14px!important}html.glass #penpal button{border-radius:50%!important}
+html.glass #srch{border-radius:26px!important}html.glass #srch input{border-radius:999px;padding:10px 16px}html.glass #srch .res button{border-radius:16px}
+html.glass #olpanel{border-radius:26px!important}.rl button{border-radius:12px}.rl button:hover{background:rgba(127,127,127,.14)}.nr .act{border-radius:50%}
+#cf{border-radius:26px!important}#cf button{border-radius:999px!important}#cf::backdrop{background:rgba(0,0,0,.28);backdrop-filter:blur(6px)}#cf[open]{animation:lgIn .45s cubic-bezier(.2,.9,.25,1.12) both}
+.cw{border-radius:16px}.tbw{border-radius:16px}.tbt{border-radius:16px}.ed button,.ed select{border-radius:999px}
+html.glass .bar{border-radius:26px!important}html.glass #zoom,html.glass #pres{border-radius:999px!important}
+#ghost{border-radius:14px}.sep{border-radius:2px}#mbox{border-radius:10px}input,select,textarea{border-radius:10px}
+</style>`);
