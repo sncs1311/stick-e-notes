@@ -4,10 +4,10 @@
 <link rel="stylesheet" href="home.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="store.js"></script>
 <title>Stick-e-notes: sticky notes, diagrams and code on an endless canvas</title>
-<meta name="description" content="An endless canvas for sticky notes, flowcharts, ERDs, UML, code blocks and freehand drawing, in liquid glass."></head>
-<body class="wait"><div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<meta name="description" content="An endless canvas for sticky notes, flowcharts, ERDs, UML, code blocks and freehand drawing."></head>
+<body class="wait">
 <main id="landing">
-<header id="nav" class="glass rim gl-lens"><a class="brand" href="#top"><img src="/icon.svg" alt="">Stick-e-notes</a><nav><a href="#features">Features</a><a href="#dev">For developers</a><a href="#faq">FAQ</a></nav><button class="btn dark" data-in>Sign in</button></header>
+<header id="nav" class="glass rim"><a class="brand" href="#top"><img src="/icon.svg" alt="">Stick-e-notes</a><nav><a href="#features">Features</a><a href="#dev">For developers</a><a href="#faq">FAQ</a></nav><button class="btn dark" data-in>Sign in</button></header>
 <section class="hero" id="top">
 <p class="eyebrow glass">✦ Notes, diagrams and code on one canvas</p>
 <h1>Think on an <mark>endless</mark> canvas.</h1>
@@ -40,7 +40,7 @@
 <article class="card glass rim c2 rv"><h3>Arrows that mean something</h3><p>Crow's foot, diamonds and triangles. Ends stick to a shape's edge and follow it.</p></article>
 <article class="card glass rim c2 rv"><h3>Present it</h3><p>Every travel point becomes a slide. Export as vector SVG or PDF that stays sharp at any zoom.</p></article>
 <article class="card glass rim c2 rv"><h3>Draw freehand</h3><p>A pen for sketches, circles and arrows, with its own color palette.</p></article>
-<article class="card glass rim c6 rv"><h3>Liquid glass, light and dark</h3><p>Toolbars bend the light behind them and respond to your pointer. Switch to dark mode when you work late.</p></article>
+
 </div></section>
 <section id="dev"><div class="dev glass rim rv"><div><h2 class="sec" style="max-width:12ch">Built for developers</h2><p class="sub" style="margin-bottom:0">Sketch the system before you write it, then keep the code snippets right next to the diagram.</p>
 <ul><li><span><b>ERDs</b>: write tables as plain text (<code>id int PK</code>) and connect them with crow's foot lines.</span></li><li><span><b>Flowcharts, UML and sequence diagrams</b> with real standard shapes, lifelines and frames.</span></li><li><span><b>BPMN and cloud</b> symbols for processes, servers, routers and VPC boundaries.</span></li></ul></div>
@@ -53,14 +53,14 @@
 <section id="faq"><h2 class="sec rv">Questions</h2><div style="margin-top:30px">
 <details class="glass rim rv"><summary>Is my work private?</summary><p>Your canvases live in your account and are protected by database rules, so other signed-in users cannot read them.</p></details>
 <details class="glass rim rv"><summary>Does it work on a tablet or phone?</summary><p>Yes. Pinch to zoom, press and hold to select several items, and use the pen with a finger or stylus.</p></details>
-<details class="glass rim rv"><summary>Which browsers are supported?</summary><p>Any modern browser. The glass bending effect works best in Chrome, Brave and Edge.</p></details>
+<details class="glass rim rv"><summary>Which browsers are supported?</summary><p>Any modern browser, on desktop and on touch devices.</p></details>
 <details class="glass rim rv"><summary>Can I get my work out?</summary><p>Yes. Export a vector SVG or PDF, or download the whole canvas as a file you can open again later.</p></details>
 <details class="glass rim rv"><summary>Can others edit with me?</summary><p>Sharing and live collaboration are not available yet. They are next on the list.</p></details></div></section>
 <div class="glass rim final rv"><h2>Your next idea needs more room.</h2><button class="btn dark big" data-in>Sign in to start</button></div>
 <footer><span>© Stick-e-notes</span><span>Sticky notes, diagrams and code.</span></footer>
 </main>
 <main id="home" hidden>
-<header id="dnav" class="glass rim gl-lens"><button id="burger" aria-label="Open or close the sidebar" title="Open or close the sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="brand" href="/"><img src="/icon.svg" alt="">Stick-e-notes</a><label class="sbox"><input class="inp" id="find" type="search" placeholder="Search canvases" aria-label="Search canvases"></label><button class="btn dark sm" id="out">Sign out</button></header>
+<header id="dnav" class="glass rim"><button id="burger" aria-label="Open or close the sidebar" title="Open or close the sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="brand" href="/"><img src="/icon.svg" alt="">Stick-e-notes</a><label class="sbox"><input class="inp" id="find" type="search" placeholder="Search canvases" aria-label="Search canvases"></label><button class="btn dark sm" id="out">Sign out</button></header>
 <div id="wrap"><aside id="dside" class="glass rim"><button data-v="0" class="on">✦ New</button><button data-v="1">Open</button><button data-v="2">Recent</button><hr><small>Tip: press <b>?</b> on a canvas to replay the tutorial.</small></aside>
 <section id="dmain" style="padding:0;max-width:none">
 <div class="welcome glass rim"><div><small>DASHBOARD</small><h1 id="hi">Welcome</h1><p>Pick up where you left off, or start something new.</p><div class="wcta"><button class="btn dark big" id="newbtn">+ New canvas</button><button class="btn gl big" id="filebtn">Open a file</button></div></div><div class="cont" id="cont" hidden><div class="th"></div><h3></h3><small></small></div></div>
